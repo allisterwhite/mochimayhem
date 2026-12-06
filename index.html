@@ -112,7 +112,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 .chinc{display:flex;align-items:center;gap:8px;width:100%;background:rgba(255,210,63,.12);border:2px solid var(--yellow);border-radius:14px;padding:6px 10px;animation:pop .3s}
 .chav{width:44px;height:50px;flex-shrink:0}.cht{flex:1;text-align:left;font-size:18px}.cht small{display:block;color:var(--dim);font-size:13px}
 .cy,.cn{font-size:20px;font-weight:800;border:none;border-radius:12px;padding:10px 14px}.cy{background:var(--green);color:#10202a}.cn{background:var(--panel2);color:var(--text)}
-.chout{font-size:17px;color:var(--yellow)}.cherr{color:var(--red);font-weight:800;font-size:15px}
+.chout{font-size:17px;color:var(--yellow)}.cherr{color:#fff;font-weight:800;font-size:17px;background:rgba(255,51,85,.25);border:2px solid var(--red);padding:8px 12px;margin:4px 0;animation:cherr .5s ease-out}.cherr::before{content:'✗ ';color:var(--red);font-size:20px}@keyframes cherr{0%{transform:translateX(-10px);opacity:0}40%{transform:translateX(6px)}100%{transform:none;opacity:1}}
 .chduel{font-family:var(--disp);font-size:clamp(22px,5vw,32px);color:var(--yellow);background:rgba(255,210,63,.12);border:3px solid var(--yellow);border-radius:16px;padding:8px 18px;animation:pop .4s}.chduel .jp{font-size:15px;color:var(--dim)}
 .duelban{font-family:var(--disp);font-weight:800;color:#2b2140;background:var(--yellow);padding:2px 18px;border-radius:10px;letter-spacing:2px}
 .ctm{font-family:var(--disp);font-weight:800;font-size:30px;color:var(--yellow)}.ctm.low{color:var(--red);animation:pulse .5s infinite alternate}
@@ -254,6 +254,34 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
 .rvrow.mine{border-left-color:var(--pink);background:rgba(var(--ar),.12)}.rvrow.mine b{color:var(--pink)}
 .rvrow.cls{border-left-color:var(--blue);background:rgba(var(--br),.1)}.rvrow.cls b{color:var(--blue)}
 .rvrow.good{border-left-color:var(--green);font-weight:800}
+
+.rtiles{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.rtile{display:flex;gap:8px;align-items:center;background:var(--panel2);padding:7px 9px;border-left:4px solid var(--blue);font-size:clamp(12px,2vw,15px);line-height:1.3}
+.rtile.red{border-left-color:var(--red)}.rtile.ghost{border-left-color:var(--ghost)}.rtile.yel{border-left-color:var(--yellow)}.rtile.pink{border-left-color:var(--pink)}
+.rtile>i{font-style:normal;font-size:24px}.rtile b{font-weight:500}.rtile em{font-style:normal;font-weight:800;color:var(--yellow)}
+.rtile .jp{display:block;color:var(--dim);font-size:.85em}
+.rtile>u{text-decoration:none;font-family:var(--pix);font-size:20px;color:var(--pink);min-width:16px;text-align:center}
+
+.vside>.ebub{position:absolute;top:8%;right:14%;z-index:6} /* .vside>* made it position:relative (in the flow, cut off) */
+
+.hpal{display:flex;justify-content:center;min-width:0;overflow-x:auto;scrollbar-width:none}.hpal::-webkit-scrollbar{display:none}
+.hpal .pals{flex-wrap:nowrap;gap:4px}.hpal .pal{width:24px;height:24px;flex-shrink:0;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}.hpal .pal i{width:7px;height:7px;right:2px;bottom:2px}.hpal .pal.same{font-size:13px;line-height:1}
+.hpal .pal.on{outline:2px solid #fff;outline-offset:1px}
+
+.out.hold{border-color:var(--yellow);animation:holdp 1.2s ease-in-out infinite alternate}.out.hold .big-t{color:var(--yellow)}@keyframes holdp{to{transform:scale(1.04)}}
+
+.hotb{background:linear-gradient(90deg,#ff5a1f,#ffb020);color:#111;font-weight:900;padding:6px 10px;margin-bottom:8px;text-align:center;animation:hotp 1s ease-in-out infinite alternate}@keyframes hotp{to{filter:brightness(1.2)}}
+.tgh{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;margin-top:3px}.tgh i{position:relative;width:24px;height:26px;display:inline-block}.tgh i svg{width:100%;height:100%;opacity:.85}.tgh i em{position:absolute;right:-3px;bottom:-3px;font-size:10px;font-style:normal}.tgh i u{position:absolute;left:-3px;top:-4px;font-size:10px;text-decoration:none}
+
+/* ── curses v4 (6 Dec): 🏚️ Haunt = levitation → flicker → lights out · 👻 floaters ── */
+.lev{animation:levit 3.6s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes levit{0%,100%{transform:translateY(7px) rotate(-1.4deg) scale(.96)}50%{transform:translateY(-9px) rotate(1.4deg) scale(.96)}}
+.chs .ch{position:relative}.ch .fko{position:absolute;inset:-3px;background:#05040a;border-radius:inherit;pointer-events:none;opacity:0;animation:flick 3s linear infinite}
+@keyframes flick{0%,78%{opacity:0}80%{opacity:.93}83%{opacity:.35}85%,91%{opacity:.93}93%,100%{opacity:0}}
+.dark{position:absolute;inset:0;pointer-events:none;z-index:4;background:rgba(4,3,10,.95)}
+.gfloat{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.gfl{position:absolute;left:0;top:0;width:clamp(50px,10vmin,84px);opacity:.33;will-change:transform}.gfl svg{width:100%;height:auto;display:block}
+.ansz.lout .gfl{opacity:.5}
 </style>
 </head>
 <body>
@@ -331,12 +359,12 @@ var LOCAL_MODE=/[?&]local=1/.test(location.search);
 //  👥 Doppelgänger (mob)   = more answers (4 → 12) · lookalike answers · messy text (mixed sizes / fonts / tilt)
 //  🌀 Poltergeist (float) = answers drift · spin · pulse (grow and shrink)
 //  🏚️ Haunt   (warp)  = seasick sway · the answer area shrinks · the 6 Haunt ghosts swarm across (the question is never touched)
-// curse energy → level: Lv.1 at 1 ghost, Lv.2 at 3, Lv.3 (MAX) at 6
-function lvOf(n){return n>=6?3:n>=3?2:n>=1?1:0}
+// curse energy → level: Lv.1 at 1, Lv.2 at 2, Lv.3 (MAX) at 4 (user 6 Dec: curses must bite mid-game; a 🔥 hot ghost = 2 energy)
+function lvOf(n){return n>=4?3:n>=2?2:n>=1?1:0}
 var HAUNTS={ // the 3 CURSES (呪い) ghosts can cast. Internal keys stay mob / float / warp.
-  mob:  {e:'👥',en:'Doppelgänger',jp:'ドッペルゲンガー',kind:'find',d:'More answers · lookalikes · up to 12',dj:'答えが増える・そっくり・最大12個'},
-  float:{e:'🌀',en:'Poltergeist',jp:'ポルターガイスト',kind:'find',d:'Answers shake · drift · spin', dj:'答えがぶるぶる・飛ぶ・回る'},
-  warp: {e:'🏚️',en:'Haunt',  jp:'心霊',   kind:'read',d:'Seasick sway · shrink · ghost swarm',dj:'ゆらゆら・せまくなる・おばけの群れ'}
+  mob:  {e:'👥',en:'Doppelgänger',jp:'ドッペルゲンガー',kind:'find',d:'More answers + lookalikes · 8 → 10 → 12',dj:'答えが増える・そっくり・8→10→12個'},
+  float:{e:'🌀',en:'Poltergeist',jp:'ポルターガイスト',kind:'find',d:'Answers fly around · shake · spin', dj:'答えが飛ぶ・ぶるぶる・回る'},
+  warp: {e:'🏚️',en:'Haunt',  jp:'心霊',   kind:'read',d:'Levitation · flicker · lights out',dj:'浮く・チカチカ・停電'}
 };
 var HAUNT_ORDER=['mob','float','warp'];
 var EMOTES=['😤','🔥','😂','😱','👍','🙏','GG','💪'];
@@ -517,19 +545,7 @@ fight:{bpm:162,gain:0.9,bars:['Em','C','D','B'],
     if(lvl>=1&&s%2===0)E.koto(_tone(ch,4,[0,1,2,1,0,1,2,3][s/2]),t,0.2,0.03,{dest:E.pan(0.4)});
     if(lvl>=2){if(s===0)E.pad(_voicing(ch,4),t,16*S,0.04,{lp:1400});if(bar%4===0&&s===0)E.crash(t,0.04);if(s===0||s===10)E.taiko(t,0.12)}
   }},
-// SEMI-FINAL (≤ 4 left, knockout) — tense and driving: G minor, 172 BPM, a pulsing 8th-note punch bass with octave jumps,
-// a new call-and-response hook (lead asks, brass answers), taiko on every bar, a riser into each 4th bar. Builds over 2 loops.
-semi:{bpm:172,gain:1.0,bars:['Gm','Eb','Cm','D'],
-  mel:_parseMel(['G5 . . Bb5 . . A5 . G5 . . . D5 . . .','Eb5 . . G5 . . F5 . Eb5 . D5 . C5 . . .','C5 . . Eb5 . . D5 . C5 . . . G5 . . .','F#5 . . . A5 . . . D6 . . . C6 . A5 .']),
-  tick:function(E,step,t){var bar=Math.floor(step/16),s=step%16,ch=this.bars[bar%4],S=E.stepSec,lvl=Math.min(1,Math.floor(step/64));
-    var r=_root(ch,2);if(s%2===0)E.punch([r,r,r+12,r,r+7,r,r+12,r+10][s/2],t,1.5*S,0.1);
-    if(s%4===0)E.kick(t,0.3);if(s===4||s===12)E.snare(t,0.12);E.hat(t,s%2?0.01:0.022);if(s===0)E.taiko(t,0.15);if(s===10&&bar%2)E.taiko(t,0.09);
-    _melAt(E,this.mel,bar,s,t,function(m,tt,d){E.lead(m,tt,d,0.05,{duty:0.25,lp:3800,dest:E.pan(-0.15)})});
-    if(s===8||s===11||s===14)E.brass(_tone(ch,4,s===8?0:s===11?1:2),t,1.2*S,0.035,{dest:E.pan(0.2)}); // the brass answers
-    if(lvl>=1){if(s===0)E.pad(_voicing(ch,4),t,16*S,0.04,{lp:1500});if(s%4===2)E.koto(_tone(ch,5,(s>>2)%3),t,0.15,0.02,{dest:E.pan(0.4)})}
-    if(bar%4===3&&s===0)E.swell(t,16*S,0.03);if(bar%4===0&&s===0)E.crash(t,0.045);
-  }},
-// THE FINAL — same tune up to F# minor, 180 BPM, everything on, taiko driving
+// THE FINAL (semi-final + final, ≤ 4 left) — same tune up to F# minor, 180 BPM, everything on, taiko driving. (The separate semi-final track was retired 3 Dec.)
 final:{bpm:180,gain:1.1,bars:['F#m','D','E','C#'],
   mel:_parseMel(['F#5 . . . C#5 . . . F#5 . A5 . G#5 . F#5 .','- - - - - - - - A5 . . . F#5 . . .','G#5 . . . E5 . . . G#5 . B5 . A5 . G#5 .','F5 . . . C#5 . . . F5 . . . G#5 . . .']),
   tick:function(E,step,t){var bar=Math.floor(step/16),s=step%16,ch=this.bars[bar%4],S=E.stepSec;
@@ -605,9 +621,11 @@ function mountQ(el,q,interactive,opt){
   var L=function(v){v=v||0;return v>0&&v<1?Math.max(1,Math.round(v*3)):Math.min(3,Math.round(v))};
   var mx=L(fx.mob),pl=L(fx.float),hl=L(fx.warp);
   // THE QUESTION (word / phrase / picture) IS NEVER TOUCHED BY CURSES (user, 2 Dec: fairness + educational integrity).
-  // 🌀 Poltergeist (answers move): Lv.1 shake · Lv.2 + drift (bouncing off each other) · Lv.3 + spin
-  // 🏚️ Haunt (the space around them): Lv.1 seasick sway · Lv.2 + the answer area shrinks · Lv.3 + ghost swarm:
-  //    the 6 ghosts who cast Haunt on you fly across the answers (over them — they don't collide; taps go through)
+  // 🌀 Poltergeist (answers move): Lv.1 drift (bouncing off the walls + each other) · Lv.2 + shake · MAX + spin
+  // 🏚️ Haunt (a haunted house, user 6 Dec): Lv.1 levitation (the answers float up and down, tipping) · Lv.2 + flicker (each
+  //    answer's light fails now and then, at its own random times) · MAX lights out: dark, and a big flashlight beam sweeps
+  //    around — only what's in the beam shows (flicker stops: the lights are already out)
+  // 👻 floaters (q.fl): the ghosts watching this player drift slowly, see-through, over the answers (taps go through)
   // Every effect is the same strength at every level — higher levels only ADD effects.
   var letters=escHTML(q.word);
   var qbox=opt.noWord?'<div class="qbox hid">🙈 '+(q.img?'picture':'word')+' hidden on the big screen'+(q.img?'':' · '+(q.pre||q.post?'phrase':'word'))+'</div>':
@@ -616,26 +634,34 @@ function mountQ(el,q,interactive,opt){
     '<div class="qhint">'+(q.lang==='jp'?'Which English word? · 英語で何と言う？':'What does <b>this word</b> mean? · この単語の意味は？')+'</div></div>';
   var h=qbox;
   var lab=function(c){return pl?'<span class="cw" style="animation-delay:-'+(R()*0.5).toFixed(2)+'s">'+escHTML(c)+'</span>':escHTML(c)};
-  var shk=pl?' shk':'';
-  var sea=hl?' sea':'';
-  var swarm='';if(hl>=3){var GR=mulberry(q.seed+17),gn=q.gh&&q.gh.length?q.gh:[7,19,28,33,12,25];
-    for(var gi=0;gi<6;gi++)swarm+='<div class="gsw"><div class="gsb" style="animation-delay:-'+(GR()*1.1).toFixed(2)+'s">'+ghostSVG(gn[gi%gn.length])+'</div></div>';
-    swarm='<div class="gswarm">'+swarm+'</div>'}
-  var n=q.choices.length,cols=n<=4?2:n<=9?3:4;
-  if(hl)h+='<div class="ansz'+(hl>=2?' shrink':'')+'">';
-  if(pl>=2)h+='<div class="drift'+(interactive?'':' ro')+sea+'">'+q.choices.map(function(c,i){return '<button class="ch dr'+shk+'" '+(interactive?'onclick="tap('+i+')"':'')+'>'+lab(c)+'</button>'}).join('')+'</div>';
-  else h+='<div class="chs c'+cols+(n>6?' many':'')+sea+'">'+q.choices.map(function(c,i){return '<button class="ch'+shk+'" '+(interactive?'onclick="tap('+i+')"':'')+'>'+lab(c)+'</button>'}).join('')+'</div>';
-  if(hl)h+=swarm+'</div>';
+  var shk=pl>=2?' shk':'',lev=hl?' lev':'';
+  var FR=mulberry(q.seed+41),flk=function(){return hl===2?'<i class="fko" style="animation-duration:'+(2.4+FR()*2).toFixed(2)+'s;animation-delay:-'+(FR()*4).toFixed(2)+'s"></i>':''};
+  var fl=q.fl&&q.fl.length?q.fl:[],floats='';
+  if(fl.length){var GR=mulberry(q.seed+17);fl.forEach(function(gn){floats+='<div class="gfl"><div class="gsb" style="animation-delay:-'+(GR()*1.4).toFixed(2)+'s">'+ghostSVG(gn)+'</div></div>'});floats='<div class="gfloat">'+floats+'</div>'}
+  var n=q.choices.length,cols=n<=4?2:n<=9?3:4,wrap=hl||fl.length;
+  if(wrap)h+='<div class="ansz'+(hl>=3?' lout':'')+'">';
+  if(pl)h+='<div class="drift'+(interactive?'':' ro')+lev+'">'+q.choices.map(function(c,i){return '<button class="ch dr'+shk+'" '+(interactive?'onclick="tap('+i+')"':'')+'>'+lab(c)+flk()+'</button>'}).join('')+'</div>';
+  else h+='<div class="chs c'+cols+(n>6?' many':'')+lev+'">'+q.choices.map(function(c,i){return '<button class="ch'+shk+'" '+(interactive?'onclick="tap('+i+')"':'')+'>'+lab(c)+flk()+'</button>'}).join('')+'</div>';
+  if(hl>=3)h+='<div class="dark"></div>';
+  if(wrap)h+=floats+'</div>';
   el.innerHTML=h;
-  if(pl>=2)startDrift(el.querySelector('.drift'),q,interactive,pl>=3);
-  if(hl>=3)startSwarm(el.querySelector('.gswarm'),q);
+  if(pl)startDrift(el.querySelector('.drift'),q,interactive,pl>=3);
+  if(fl.length)startFloat(el.querySelector('.gfloat'),q);
+  if(hl>=3)startBeam(el.querySelector('.dark'),q);
 }
 // 🌀 Poltergeist Lv.2+: answers drift and BOUNCE off the walls and off each other (never overlap), DVD-logo style;
 // Lv.3 they also spin (collision boxes follow the rotation — the physics gets wild).
 function startDrift(box,q,interactive,spin){physSim(box,[].slice.call(box.children),q.seed,{spin:spin,speed:150,fit:true})}
 // 🏚️ Haunt Lv.3 ghost swarm: the 6 ghosts bounce DVD-style off the walls and off EACH OTHER, but float over the answers
 // (a separate layer — they never touch the answers, and taps go straight through them).
-function startSwarm(layer,q){physSim(layer,[].slice.call(layer.children),q.seed+29,{spin:false,speed:230,fit:false})}
+function startFloat(layer,q){physSim(layer,[].slice.call(layer.children),q.seed+29,{spin:false,speed:55,fit:false})} // slow, harmless
+// 🔦 lights out: a big flashlight beam sweeps the answer area on a seeded Lissajous path (clock-based, so the player's screen,
+// the ghosts' watch view and the big screen line up). Beam radius ≈ 27% of the area's long side (user: "not too small").
+function startBeam(el,q){if(!el)return;var P=mulberry(q.seed+53),a=P()*6.28,b=P()*6.28,fx=.55+P()*.15,fy=.8+P()*.2;
+  var f=function(){if(!document.body.contains(el))return;var t=Date.now()/1000,box=el.parentNode,W=box.clientWidth||600,H=box.clientHeight||400;
+    var r=Math.max(130,.27*Math.max(W,H)),x=W/2+(W/2-r*.35)*Math.sin(t*fx+a),y=H/2+(H/2-r*.3)*Math.sin(t*fy+b);
+    el.style.background='radial-gradient(circle '+r.toFixed(0)+'px at '+x.toFixed(0)+'px '+y.toFixed(0)+'px,rgba(255,240,200,.07) 0,rgba(0,0,0,0) 78%,rgba(4,3,10,.95) 100%)';
+    requestAnimationFrame(f)};f()}
 // shared DVD physics: fixed 60 Hz steps in a space 1000 units wide (seeded, so the ghost's watch view and the big screen
 // move almost the same way). Bodies push apart along the smaller overlap and swap that velocity (equal masses);
 // everyone keeps the same speed. fit = shrink answer text until everything fits comfortably.
@@ -715,7 +741,7 @@ function showSplash(role,onGo){
 }
 // big arcade slam text (ROUND 3 · FIGHT! · K.O.! · WINNER!)
 function slam(txt,sub,cls){var L=document.getElementById('slams');if(!L)return;var d=document.createElement('div');d.className='slam '+(cls||'');
-  d.innerHTML='<b>'+txt+'</b>'+(sub?'<small>'+sub+'</small>':'');L.appendChild(d);setTimeout(function(){d.remove()},/\blong\b/.test(cls||'')?2900:1700)}
+  d.innerHTML='<b>'+txt+'</b>'+(sub?'<small>'+sub+'</small>':'');L.appendChild(d);setTimeout(function(){d.remove()},/\blong\b/.test(cls||'')?4700:1700)}
 function hexRGB(h){var c=parseInt(h.slice(1),16);return (c>>16)+','+((c>>8)&255)+','+(c&255)}
 // ── END SHARED ──
 
@@ -738,11 +764,13 @@ function curPal(){return myPal>=0?myPal:(st&&st.pal!=null?st.pal:0)}
 function syncPal(){var c=curPal();if(c!==_palOn){_palOn=c;applyPalette(c)}}
 function setMyPal(i){myPal=i;try{localStorage.setItem('ob_mypal',i)}catch(e){}syncPal();render()}
 function palPop(){return palOpen?'<div class="palpop"><div class="msg">🎨 Your colors · 自分の色</div>'+palSwatches(myPal,'setMyPal',true)+'</div>':''}
-var _rejoin=false;function hello(){if(joined)pub('hello',{did:did,name:myName,rejoin:_rejoin||undefined})}
+var _rejoin=false,_bestPt=0;function hello(){if(joined)pub('hello',{did:did,name:myName,rejoin:_rejoin||undefined})}
 function initBus(){
   bus=makeBus('dev-'+did,function(){ready=true;if(joined)hello();render()},function(){ready=false;render()});
   if(!bus){render();return}
-  var main=bus.ch(ABLY_CHANNEL,'SUBSCRIBE'),mine=bus.ch(ABLY_CHANNEL+'-d-'+did,'SUBSCRIBE');upCh=bus.ch(ABLY_CHANNEL+'-up','PUBLISH');
+  // listen to the NEWEST big screen only (each stamps pt = when it opened; an old tab left on last game's ending is ignored)
+  var pin=function(c){return {subscribe:function(n,fn){c.subscribe(n,function(m){var d=m.data;if(d&&d.pt!=null){if(d.pt<_bestPt)return;_bestPt=d.pt}fn(m)})}}};
+  var main=pin(bus.ch(ABLY_CHANNEL,'SUBSCRIBE')),mine=pin(bus.ch(ABLY_CHANNEL+'-d-'+did,'SUBSCRIBE'));upCh=bus.ch(ABLY_CHANNEL+'-up','PUBLISH');
   main.subscribe('state',function(m){st=m.data;syncPal();if(!joined)render();else{drawGProg();drawChal()}});
   mine.subscribe('you',function(m){if(m.data.did===did){joined=true;_rejoin=false;onYou(m.data)}});
   mine.subscribe('peek',function(m){if(m.data.did===did&&curQ&&m.data.qid===curQ.qid){peek=m.data;drawSpect()}});
@@ -844,13 +872,17 @@ function joinHTML(){
 function pickName(v){myName=String(v||'');try{localStorage.setItem('ob_name',myName)}catch(e){}nameErr='';audio();joined=true;hello();render()}
 function doJoin(){var i=$('nameIn'),v=(i?i.value:myName)||'';v=Array.from(v.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim()).slice(0,12).join('');
   if(!v){nameErr='Type your name first. 名前を入れてね。';render();return}myName=v;try{localStorage.setItem('ob_name',v)}catch(e){}nameErr='';audio();joined=true;hello();render()}
-function rulesMini(){
-  return '<div class="rmini"><div class="rt">How to play · 遊び方</div>'+
-    '<div class="rs"><i>⚔️</i><div>Every round you duel a classmate on the same word. <b>Answer right before time runs out!</b><br><span class="jp">毎ラウンド同じ単語でクラスメートと対決。時間内に正解しよう！</span></div></div>'+
-    '<div class="rs"><i>💔</i><div>You make it and your rival doesn\'t → <b>they lose a ❤️</b>. Both make it or both miss → safe.<br><span class="jp">自分だけ正解→相手の❤️が減る。両方正解・両方ミス→セーフ。</span></div></div>'+
-    '<div class="rs"><i>👻</i><div>0 ❤️ → you\'re a <b>ghost</b>. Ghosts answer their own word first — <b>right = you choose who to curse</b>. Wrong = you choose who to watch.<br><span class="jp">❤️が0になるとおばけ。先におばけ用の単語に答える。正解→呪う相手を選べる。不正解→観戦する相手を選ぶ。</span></div></div>'+
-    '<div class="rs"><i>⚔️</i><div>Once there are ghosts, <b>challenge</b> a classmate before the shuffle. If they accept, you <b>DUEL</b> next round — both right? <b>The faster one wins!</b><br><span class="jp">おばけが出たら対戦を申し込める。対決では両方正解なら速い方の勝ち！</span></div></div>'+
-    '<div class="rs"><i>🏆</i><div><b>Semi-final + Final</b> (4 or fewer left): every match is a duel — <b>the faster one wins</b>.<br><span class="jp">準決勝・決勝は全員対決：速い方の勝ち！</span></div></div></div>';
+function rulesMini(){ // numbered, in the same order as the game loop / big-screen rules (user)
+  var n=0,t=function(ic,cls,en,jp){n++;return '<div class="rtile '+cls+'"><u>'+n+'</u><i>'+ic+'</i><div><b>'+en+'</b><span class="jp">'+jp+'</span></div></div>'};
+  return '<div class="rmini"><div class="rt">HOW TO PLAY · 遊び方</div><div class="rtiles">'+
+    t('⚔️','','Same word, 1 v 1. <em>Answer right in time!</em>','同じ単語で対決。時間内に正解！')+
+    t('💔','red','Only you made it? <em>Your rival loses a ❤️</em>. Both ✓ / both ✗ = safe','自分だけ正解→相手の❤️が減る。両方正解・両方ミス→セーフ')+
+    t('👻','ghost','0 ❤️ = <em>ghost</em>. Ghosts answer their own word','❤️が0でおばけに。おばけ用の単語に答える')+
+    t('🎯','ghost','Ghost right → <em>curse a player</em>. Wrong → <em>float over their answers</em> 👻. 3 right in a row = 🔥 ×2','正解→呪う相手を選ぶ。不正解→答えの上を漂う。3連続正解で呪い2倍')+
+    t('⚡','yel','Challenge a classmate → DUEL: both right? <em>Faster wins</em>','対戦を申し込める。対決は速い方の勝ち！')+
+    t('🏆','yel','4 or fewer left: <em>every match is a duel</em>','準決勝・決勝は全員対決')+
+    t('👑','pink','<em>Last one standing wins!</em>','最後まで残った人の勝ち！')+
+    '</div></div>';
 }
 function lobbyHTML(){
   return '<div class="center top"><div class="lob"><div class="hero">'+mascotSVG(me.n,{num:false})+'</div><div><div class="msg">You are… あなたは…</div><div class="youare">'+escHTML(me.nm)+'</div>'+
@@ -861,12 +893,13 @@ function headerHTML(){return '<div class="hdr" id="hdr">'+headerInner()+'</div>'
 function headerInner(){
   return '<div class="mw'+(me.ghost?' fl':'')+'">'+avatarSVG(me.n,me.ghost)+'</div><div class="hn">'+escHTML(me.nm)+'</div>'+
     (me.ghost?'<div class="gtag">👻 GHOST</div>':'<div class="hh">'+heartsHTML(me.hearts,me.maxH)+'</div>')+
-    '<div class="sp"></div><div class="rd">R'+me.round+' · 🔥'+me.alive+'</div><button class="palb" onclick="palOpen=!palOpen;render()">🎨</button>';
+    '<div class="sp hpal">'+palSwatches(myPal,'setMyPal',true)+'</div><div class="rd">R'+me.round+' · 🔥'+me.alive+'</div>'; // 🎨 colors always in the top middle (user 5 Dec)
 }
 function drawHeader(){var h=$('hdr');if(h)h.innerHTML=headerInner()}
 // rival roulette: the rival panel(s) spin through the living before locking in; then VS slams in
 var _rollUntil=0,_rollT=null;
-function startRoll(){_rollUntil=Date.now()+((me&&me.shufMs)||1900);clearInterval(_rollT);var n=0;
+function startRoll(){_rollUntil=Date.now()+(me&&me.shufMs!=null?me.shufMs:1900); // 0 = no roulette (3 or 2 left)
+  clearInterval(_rollT);var n=0;
   _rollT=setInterval(function(){var pool=(me&&me.pool)||[];var rolling=Date.now()<_rollUntil&&me&&me.phase==='match';
     document.querySelectorAll('.vside.roll').forEach(function(el){
       if(!rolling){el.classList.remove('roll');return}
@@ -914,7 +947,7 @@ function chalHTML(){return me&&me.chal&&!me.ghost?'<div class="chp" id="chalp">'
 function drawChal(){var e=$('chalp');if(e)e.innerHTML=chalInner()}
 function chLeft(x){return Math.max(0,x.left-Math.floor((Date.now()-_chalAt)/1000))}
 var CERR={busy:'They\'re already in a duel. その人はもう対決中',one:'One challenge at a time! 申し込みは1つずつ',blocked:'You can\'t challenge them again this round. 今回はもう申し込めない',
-  odd:'No more duels this round — someone would be left with nobody. これ以上の対決は無理（1人余る）',no:' said no. 断られた',time:' didn\'t answer. 返事なし'};
+  odd:'No more duels this round — someone would be left with nobody. これ以上の対決は無理（1人余る）',no:' said no to your duel. 対戦を断られた',time:' didn\'t answer in time. 返事なし（時間切れ）'};
 function chalInner(){
   var c=me.chal,S=st&&st.ch;if(!c)return '';
   if(c.duel)return '<div class="chduel">⚔️ <b>DUEL</b> with <b>'+escHTML(c.duel.nm)+'</b>!<div class="jp">'+escHTML(c.duel.nm)+'と対決決定！次のラウンドで勝負</div></div>';
@@ -943,7 +976,8 @@ function chalPhaseHTML(){
 function curseHTML(){
   var s='<div class="center top">';
   if(!me.ghost)return s+'<div class="big-t gh">🎯 CURSE TIME</div>'+ctimerHTML()+'<div class="msg">The ghosts are choosing who to curse… おばけが呪う相手を選んでいる…</div>'+gProgHTML()+hauntedHTML(me.aimedBy,true,'aim')+chalHTML()+emoBar()+'</div>';
-  var g=me.gres||{},ans='<div class="answer"><div class="aw">'+escHTML(g.head||'')+' = <b>'+escHTML(g.ans||'')+'</b></div>'+(g.ok?'':'<div class="msg">'+(g.mine?'✗ You picked '+escHTML(g.mine):'— no answer · 未回答')+'</div>')+'</div>';
+  var g=me.gres||{},ans='<div class="answer"><div class="aw">'+escHTML(g.head||'')+' = <b>'+escHTML(g.ans||'')+'</b></div>'+(g.ok?'':'<div class="msg">'+(g.mine?'✗ You picked '+escHTML(g.mine):'— no answer · 未回答')+'</div>')+'</div>'+
+    (g.ok&&g.hotN?(g.gs>=g.hotN?'<div class="hotb">🔥 ON FIRE! '+g.gs+' in a row — your curse counts ×2 · '+g.gs+'連続正解！呪いが2倍</div>':'<div class="msg">🔥 '+g.gs+' in a row · あと'+(g.hotN-g.gs)+'回で呪い2倍！</div>'):'');
   if(g.ok&&me.aim)return s+'<div class="big-t gh">✓ RIGHT! 🎯 CURSE TIME</div>'+ctimerHTML()+ans+'<div class="msg">Choose who to curse — and how! 呪う相手と呪いを選ぼう</div>'+aimHTML()+'</div>';
   s+='<div class="big-t">'+(g.ok?'👀':'✗ Not this time')+'</div>'+ctimerHTML()+ans;
   return s+watchPickHTML()+'</div>';
@@ -957,19 +991,20 @@ function watchPickHTML(){var w=me.watch;if(!w)return '';
 function chooseWatch(n){audio();sfxPop();me.watch.tn=n;pub('aim',{did:did,watch:n});aimStep=0;render()}
 // ── aim (every ghost, between rounds): target, then haunt. Chosen fresh every round. ──
 function aimHTML(){
-  var p=me.aim,s='<div class="picker">',cap=p.cap||6;
+  var p=me.aim,s='<div class="picker">'+(p.hot?'<div class="hotb">🔥 ON FIRE! Your curse counts ×2 · 連続正解中！呪いが2倍</div>':''),cap=p.cap||4,W=p.w||1;
   if(!p.targets.length)return '';
-  var room=function(t,k){return !t.ce||(t.ce[k]||0)<cap};
+  var room=function(t,k){return !t.ce||(t.ce[k]||0)+W<=cap};
+  var lvTxt=function(n){var a=n+W;return a>=cap?' → MAX!':a>=2&&n<2?' → Lv.2!':''};
   var allFull=p.targets.every(function(t){return t.full});
-  if(allFull)return s+'<div class="locked">😵 Every player is at <b>MAX curse energy</b> — no curse from you this round. Answer the word for practice!<div class="jp">全員の呪力がMAX！今回は呪いなし。練習で答えよう</div></div></div>';
-  var err=p.err==='full'?'⛔ That player is at MAX curse energy — pick someone else! その人は呪力MAX！':p.err==='typefull'?'⛔ That curse is full (6/6) on them — pick another! その呪いは満タン！':'';
+  if(allFull)return s+'<div class="locked">😵 Every player is at <b>MAX curse energy</b> — you\'ll float over someone\'s answers instead! 👻<div class="jp">全員の呪力がMAX！代わりに誰かの答えの上を漂おう</div></div></div>';
+  var err=p.err==='full'?'⛔ That player is at MAX curse energy — pick someone else! その人は呪力MAX！':p.err==='typefull'?'⛔ That curse is full on them — pick another! その呪いは満タン！':'';
   if(p.tn!=null&&(p.type||p.rty)&&aimStep===0){var t=p.tn===-1?{nm:'🎲 anyone (random)'}:p.targets.filter(function(x){return x.n===p.tn})[0];
     return s+(err?'<div class="aerr">'+err+'</div>':'')+'<div class="locked">🎯 '+(p.type?HAUNTS[p.type].e+' <b>'+HAUNTS[p.type].en+'</b>':'🎲 <b>a random curse</b>')+' → <b>'+escHTML(t?t.nm:'?')+'</b><div class="jp">狙い準備OK！</div><button class="lnk" onclick="aimStep=1;render()">change · 変更</button></div></div>'}
   if(aimStep===2&&p.tn!=null){var T=p.tn===-1?null:p.targets.filter(function(x){return x.n===p.tn})[0];
     s+=(err?'<div class="aerr">'+err+'</div>':'')+'<div class="pt">2️⃣ Choose your curse · 呪いを選ぼう</div><div class="hgrid three">'+HAUNT_ORDER.map(function(k){var h=HAUNTS[k];
       var n=T&&T.ce?T.ce[k]||0:0,ok=T?room(T,k):(p.anyRoom?p.anyRoom[k]!==false:true);
       return '<button class="hbtn '+h.kind+(p.type===k?' on':'')+(ok?'':' full')+'" '+(ok?'onclick="chooseType(\''+k+'\')"':'disabled')+'><span>'+h.e+'</span><b>'+h.en+'</b> '+h.jp+
-        '<small>'+h.d+'<br>'+h.dj+'</small>'+(T?'<em class="ce">'+(ok?'呪力 '+n+'/'+cap+(n>=5?' → MAX!':n===2?' → Lv.2!':''):'FULL 満タン')+'</em>':(ok?'':'<em class="ce">FULL 満タン</em>'))+'</button>'}).join('')+
+        '<small>'+h.d+'<br>'+h.dj+'</small>'+(T?'<em class="ce">'+(ok?'呪力 '+n+'/'+cap+lvTxt(n):'FULL 満タン')+'</em>':(ok?'':'<em class="ce">FULL 満タン</em>'))+'</button>'}).join('')+
       '<button class="hbtn rndc'+(p.rty?' on':'')+'" onclick="chooseType(\'rnd\')"><span>🎲</span><b>Random</b> ランダム<small>any curse with room<br>空いている呪いから</small></button></div>';
     return s+'<button class="lnk" onclick="aimStep=1;render()">◀ target · 相手を選び直す</button></div>';
   }
@@ -977,7 +1012,7 @@ function aimHTML(){
     '<button class="tbtn rndb'+(p.tn===-1?' on':'')+'" onclick="chooseTarget(-1)"><div class="av rnd">🎲</div><b>Anyone</b><small>random · ランダム</small></button>'+
     p.targets.map(function(t){var e=t.ce?(t.ce.mob||0)+(t.ce.float||0)+(t.ce.warp||0):t.load;
       return '<button class="tbtn'+(p.tn===t.n?' on':'')+(t.full?' full':'')+'" '+(t.full?'disabled':'onclick="chooseTarget('+t.n+')"')+'><div class="av">'+mascotSVG(t.n,{num:false})+'</div><b>'+escHTML(t.nm)+'</b><div class="hh">'+heartsHTML(t.h,me.maxH)+'</div>'+
-        (t.full?'<small class="mx">呪力 MAX</small>':e?'<small>呪力 '+e+'/'+(cap*3)+'</small>':'')+(t.mate?'<small class="mate">⚔️ vs '+escHTML(t.mate)+'</small>':'')+'</button>'}).join('')+'</div>';
+        (t.full?'<small class="mx">呪力 MAX</small>':e?'<small>呪力 '+e+'/'+(cap*3)+'</small>':'')+(t.gh&&t.gh.length?'<div class="tgh">'+t.gh.map(function(g){return '<i title="'+HAUNTS[g[1]].en+'">'+ghostSVG(g[0])+(g[2]?'<u>🔥</u>':'')+'<em>'+HAUNTS[g[1]].e+'</em></i>'}).join('')+'</div>':'')+(t.mate?'<small class="mate">⚔️ vs '+escHTML(t.mate)+'</small>':'')+'</button>'}).join('')+'</div>';
   return s+'</div>';
 }
 function chooseTarget(n){audio();sfxPop();me.aim.tn=n;pub('aim',{did:did,tn:n});aimStep=2;render()}
@@ -985,7 +1020,7 @@ function chooseType(k){audio();sfxBoo();if(k==='rnd'){me.aim.type=null;me.aim.rt
 
 // ── question phase ──
 function gProgHTML(){return '<div class="gprog" id="gprog">'+gProgTxt()+'</div>'}
-function gProgTxt(){var s=st&&(st.sub==='ghost'||st.phase==='curse')?st:null;return s?(s.phase==='curse'?'🎯 '+s.gDone+' / '+s.gN+' ghosts have chosen':'👻 '+s.gDone+' / '+s.gN+' ghosts answered'):'👻 …'}
+function gProgTxt(){var s=st&&(st.sub==='ghost'||st.phase==='curse')?st:null;return s?(s.phase==='curse'?'🎯 '+s.gDone+' / '+s.gN+' ghosts have chosen · '+s.gDone+'/'+s.gN+'人が選んだ':'👻 '+s.gDone+' / '+s.gN+' ghosts answered · '+s.gDone+'/'+s.gN+'人が回答'):'👻 …'}
 function drawGProg(){var e=$('gprog');if(e)e.textContent=gProgTxt()}
 function qScreenHTML(){
   var mine=myTurn(me);
@@ -1017,15 +1052,17 @@ var OUT={win:['🎉 YOU WIN!','勝ち！'],lose:['💔 You lost a heart','❤️
 function revHTML(){
   var r=me.res;if(!r)return '<div class="center">…</div>';
   var s='<div class="center top">';
+  if(r.hold&&!r.wasGhost)return s+'<div class="out hold"><div class="big-t">👀 Look at the big screen!</div><div class="jp">大画面を見て！</div><div class="msg">Who won? · どっちが勝った？</div></div></div>'; // semi / final: no spoilers before the big screen (user 5 Dec)
   if(r.ko)s+='<div class="ko"><div class="koav fl">'+ghostSVG(me.n)+'</div><div class="big-t">💀 You\'re a ghost now!</div><div class="msg">おばけになった！ でもまだ終わりじゃない — next round, answer the ghost word right to <b>curse</b> someone!<br>次のラウンド、おばけの単語に正解すれば呪える！</div></div>';
   else if(r.wasGhost){
     s+='<div class="out g"><div class="big-t">'+(r.armed?'💥 Your curse took effect!':'👀 You watched')+'</div><div class="jp">'+(r.armed?'呪い発動':'観戦')+'</div></div>';
   }else{var o=OUT[r.out]||OUT.safe,why='',vs=(r.vs||[]).map(function(v){return escHTML(v.nm)}).join(' & ');
     var mt=r.my&&r.my.t,ot=(r.vs[0]||{}).t,dt=mt!=null&&ot!=null?Math.abs(mt-ot)/1000:0;
-    if(r.out==='win')why=r.speed?'⚡ Faster by '+dt.toFixed(1)+' s! · '+vs+' loses a ❤️ · 速い方の勝ち！':vs+(r.vs.length>1?' lose':' loses')+' a ❤️';
+    if(r.out==='win')why=r.speed?'⚡ Faster by '+dt.toFixed(1)+' s! · '+vs+' loses a ❤️<br>'+dt.toFixed(1)+'秒速かった！ '+vs+'の❤️が1つ減る':vs+(r.vs.length>1?' lose':' loses')+' a ❤️<br>'+vs+'の❤️が1つ減る';
     if(r.out==='safe')why=r.truce&&r.my&&r.my.ok&&(r.gduel||r.gko)?(r.gko?'Rematch! 再戦 — ':'🤝 Truce! 引き分け — ')+(r.my.t<=r.T*1000+150?'same time · 同タイム':'nobody made it · 両方失敗'):r.my&&r.my.ok&&r.my.t<=r.T*1000+150?'You both made it! 両方正解':'Nobody made it in time · 両方失敗';
-    if(r.out==='lose')why=r.speed?'⚡ '+vs+' was faster by '+dt.toFixed(1)+' s · 相手の方が速かった':vs+' made it in time · 相手は時間内に正解';
-    if(r.gko)o=OUTKO[r.out]||o;s+='<div class="out '+r.out+'"><div class="big-t">'+o[0]+'</div><div class="jp">'+o[1]+'</div>'+(why?'<div class="msg">'+why+'</div>':'')+'</div>';}
+    if(r.out==='lose')why=r.speed?'⚡ '+vs+' was faster by '+dt.toFixed(1)+' s<br>'+vs+'の方が'+dt.toFixed(1)+'秒速かった':vs+' made it in time · 相手は時間内に正解';
+    if(r.gko){o=OUTKO[r.out]||o;if(r.out!=='safe')why=r.out==='win'?vs+(r.vs.length>1?' lose':' loses')+' a ❤️<br>'+vs+'の❤️が1つ減る':''} // knockout: no faster / slower (user 5 Dec)
+    s+='<div class="out '+r.out+'"><div class="big-t">'+o[0]+'</div><div class="jp">'+o[1]+'</div>'+(why?'<div class="msg">'+why+'</div>':'')+'</div>';}
   if(r.final&&!me.ghost)s+='<div class="big-t gold">🏆 LAST ONE STANDING! 🏆</div>';
   var lim=r.T;
   s+='<div class="answer"><div class="aw">'+escHTML(r.head)+' = <b>'+escHTML(r.jp)+'</b></div><div class="msg">'+
