@@ -288,6 +288,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
 .vsa.fin .fint small{display:block;font-size:clamp(12px,1.8vw,16px);color:#fff;font-style:normal;font-weight:600;opacity:.85;margin-top:3px}
 .vsa.fin .finrow{display:flex;width:100%;height:clamp(190px,40vh,330px)}.vsa.fin .vside{padding:8px 5% 14px}
 .vsa.fin.small .finrow{height:clamp(130px,24vh,200px)}
+.haunted{flex-wrap:wrap}.haunted .tmax,.haunted .cmaxes{flex-basis:100%;order:5}
+.cmaxes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:4px}.cmax{font-family:var(--disp);font-style:italic;font-weight:900;font-size:14px;padding:2px 10px;background:linear-gradient(180deg,#ffe46b,#ffb200);color:#2b1700;box-shadow:0 0 10px #ffcc33}
+.tmax{margin-top:6px;text-align:center;font-family:var(--disp);font-style:italic;font-weight:900;font-size:clamp(18px,3vw,28px);color:#fff;background:#ff2850;padding:4px 12px;box-shadow:0 0 22px #ff2850;animation:tmaxp 1s ease-in-out infinite alternate}
+@keyframes tmaxp{from{box-shadow:0 0 8px #ff2850}to{box-shadow:0 0 30px #ff2850}}
+.lnk.ren{margin-top:6px;font-size:16px}.namebox.ren input{font-size:28px;max-width:320px}.renb{display:flex;gap:12px;align-items:center;margin-top:8px}.big.sm2{font-size:20px;padding:8px 18px}
 </style>
 </head>
 <body>
@@ -389,7 +394,7 @@ const _PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A
 function _midi(n){const m=/^([A-G][#b]?)(-?\d)$/.exec(n);if(!m)throw new Error('bad note '+n);return 12*(+m[2]+1)+_PC[m[1]];}
 function _hz(n){const m=typeof n==='number'?n:_midi(n);return 440*Math.pow(2,(m-69)/12);}
 const _CHORDS={D:['D','F#','A'],Bm:['B','D','F#'],G:['G','B','D'],A:['A','C#','E'],Em:['E','G','B'],Am:['A','C','E'],F:['F','A','C'],C:['C','E','G'],B:['B','D#','F#'],
-  Dm:['D','F','A'],Eb:['Eb','G','Bb'],Gm:['G','Bb','D'],Bb:['Bb','D','F'],A7:['A','C#','E','G'],'F#m':['F#','A','C#'],E:['E','G#','B'],'C#':['C#','F','G#'],Fm:['F','Ab','C'],Db:['Db','F','Ab']};
+  Dm:['D','F','A'],Eb:['Eb','G','Bb'],Gm:['G','Bb','D'],Bb:['Bb','D','F'],A7:['A','C#','E','G'],'F#m':['F#','A','C#'],E:['E','G#','B'],'C#':['C#','F','G#'],Fm:['F','Ab','C'],Db:['Db','F','Ab'],'F#':['F#','A#','C#'],'C#m':['C#','E','G#'],'G#':['G#','C','D#']};
 function _voicing(ch,oct){let prev=-1;return _CHORDS[ch].map(pc=>{let m=12*(oct+1)+_PC[pc];while(m<=prev)m+=12;prev=m;return m;});}
 function _root(ch,oct){return 12*(oct+1)+_PC[_CHORDS[ch][0]];}
 function _tone(ch,oct,i){const v=_voicing(ch,oct);return v[i%v.length]+12*Math.floor(i/v.length);}
@@ -515,6 +520,16 @@ function sfxVictory(){var z=_sx();if(!z)return;[76,80,83,88].forEach(function(m,
 // final K.O. cinematic (big screen)
 function sfxDash(){var z=_sx();if(!z)return;z.X.swell(z.t,0.28,0.07);z.X.noise({t:z.t+0.2,dur:0.18,vol:0.08,ft:'bandpass',ff:1800,q:0.7})}
 function sfxImpact(){var z=_sx();if(!z)return;z.X.kick(z.t,0.5);z.X.taiko(z.t,0.3,70);z.X.crash(z.t,0.09);z.X.punch(45,z.t,0.6,0.1);z.X.noise({t:z.t,dur:0.25,vol:0.1,ft:'lowpass',ff:1500})}
+// 🏔️ THE FINALS (big screen, finals intro): a taiko roll climbing with the mochi, then the summit hit — a huge B-minor brass chord,
+// low boom, crash, choir pad swell and a falling bell cascade (user 7 Dec: the old intro sound was weak)
+function sfxFinalsStep(i){var z=_sx();if(!z)return;z.X.taiko(z.t,0.07+i*0.018,85+i*9);if(i%2)z.X.clack(z.t,0.03,900+i*80)}
+function sfxFinals(){var z=_sx();if(!z)return;var t=z.t,X=z.X;
+  X.kick(t,0.55);X.taiko(t,0.34,58);X.crash(t,0.11);X.punch(35,t,1.1,0.1);X.noise({t:t,dur:0.5,vol:0.08,ft:'lowpass',ff:900});
+  [59,62,66,71,74].forEach(function(m,i){X.brass(m,t+0.02,1.6,0.055-i*0.005)});X.brass(47,t+0.02,1.6,0.05);
+  X.pad([47,54,59,62,66,71],t+0.05,2.6,0.06,{lp:1900});
+  [86,83,78,74,71].forEach(function(m,i){X.bell(m,t+0.3+i*0.1,1.1,0.05)});
+  X.taiko(t+0.55,0.22,66);X.taiko(t+0.7,0.28,58);X.crash(t+0.7,0.05)}
+function sfxFinalsBuild(){var z=_sx();if(!z)return;z.X.swell(z.t,2.9,0.07);z.X.pad([47,54,59],z.t,3,0.035,{lp:700})}
 function sfxRise(){var z=_sx();if(!z)return;z.X.voice({f:_hz(64),t:z.t,dur:1.1,vol:0.05,type:'triangle',slideTo:_hz(76),slideDur:1,a:0.1,sus:0.9,vib:true});z.X.bell(88,z.t+0.9,0.9,0.05)}
 
 // ── music (big screen only): look-ahead step sequencer; each track builds in layers loop by loop ──
@@ -562,6 +577,40 @@ final:{bpm:180,gain:1.1,bars:['F#m','D','E','C#'],
     _melAt(E,this.mel,bar,s,t,function(m,tt,d){E.lead(m,tt,d,0.055,{duty:0.25,lp:4000});E.brass(m-12,tt,d,0.035)});
     if(s===0)E.pad(_voicing(ch,4),t,16*S,0.045,{lp:1600});if(bar%4===0&&s===0)E.crash(t,0.05);
     if(bar%4===3&&s===8)E.swell(t,8*S,0.03);
+  }},
+// 🏔️ THE SUMMIT — finals theme (user 7 Dec: the finals need their own main theme). Replaces the main theme once ≤ 4 are left
+// (matchups, results, the finals intro). B minor, 132 BPM: heartbeat kick (lub-dub), a clock tick-tock (a game of attrition),
+// punch-bass ostinato, low power-brass stabs → loop 2 a heroic-but-grim theme on lead + koto → loop 3 brass doubles it an octave up, taiko, bells.
+summit:{bpm:132,gain:1.4,bars:['Bm','G','Em','F#','Bm','G','D','F#'],
+  mel:_parseMel(['B4 . . . F#5 . . . D5 . . . C#5 . B4 .','D5 . . . . . . . G5 . F#5 . E5 . D5 .','E5 . . . G5 . . . B5 . . . A5 . G5 .','F#5 . . . . . . . A#4 . C#5 . E5 . F#5 .',
+    'B5 . . . A5 . F#5 . D5 . . . F#5 . B5 .','G5 . . . F#5 . E5 . D5 . . . B4 . D5 .','F#5 . . . A5 . . . D6 . C#6 . A5 . F#5 .','A#5 . . . . . . . C#6 . . . F#5 . . .']),
+  tick:function(E,step,t){var bar=Math.floor(step/16),s=step%16,ch=this.bars[bar%8],S=E.stepSec,lvl=Math.min(2,Math.floor(step/128));
+    if(s===0||s===3||s===8||s===11)E.kick(t,s%8?0.2:0.32);if(s===12)E.snare(t,0.1);if(s===8)E.taiko(t,0.14,70);
+    if(s%4===0)E.clack(t,0.035,s%8?1500:2100); // tick… tock…
+    if(lvl>=1)E.hat(t,s%2?0.008:0.018);
+    var r=_root(ch,2);if(s%2===0)E.punch([r,r,r+12,r,r+7,r,r+12,r+7][s/2],t,1.6*S,0.12);
+    // fuller low end (user 7 Dec: 'missing a bit of bass'): a driving 16th-note bass under the punch (galloping on beat 4),
+    // plus a sustained low-brass root each half bar — all above ~60 Hz so projector speakers still carry it
+    if(s%2===0||s===13||s===15)E.bass(s>=12&&s%2?r+12:r,t,(s%2?0.9:1.8)*S,0.11,{lp:1000});
+    if(s===0||s===8)E.brass(r+12,t,7.5*S,0.04,{lp:700});
+    if(s===0)E.pad(_voicing(ch,4),t,16*S,0.045,{lp:1200});
+    if(s===0||s===6||s===10){E.brass(_tone(ch,3,0),t,1.8*S,0.045);E.brass(_tone(ch,3,0)+7,t,1.8*S,0.035)}
+    if(lvl>=1)_melAt(E,this.mel,bar,s,t,function(m,tt,d){E.lead(m,tt,d,0.045,{duty:0.25,lp:3200,dest:E.pan(-0.12)});E.koto(m,tt,Math.max(d,0.2),0.03,{dest:E.pan(0.2)})});
+    if(lvl>=2){_melAt(E,this.mel,bar,s,t,function(m,tt,d){E.brass(m,tt,d,0.03)});if(s===0&&bar%2===0)E.crash(t,0.04);if(s%2===1&&s>=12)E.bell(_tone(ch,6,0),t,0.2,0.012);if(s===4)E.taiko(t,0.1,90)}
+    if(bar%8===7&&s===8)E.swell(t,8*S,0.035);
+  }},
+// 👻 FINALS GHOST PHASE — darker than the normal ghost track: C# minor, 120 BPM, a ticking clock, a pulsing low ostinato,
+// an eerie flute line with a tritone sting, moaning voice slides. Plays through the ghost question + curse time in the finals.
+fghost:{bpm:120,gain:1.5,bars:['C#m','A','F#m','G#'],
+  mel:_parseMel(['C#5 . . . G#4 . . . C#5 . E5 . D#5 . . .','E5 . . . C#5 . . . A4 . . . G#4 . . .','F#5 . . . A5 . . . C6 . . . B5 . A5 .','G#5 . . . . . . . C5 . D#5 . F#5 . . .']),
+  tick:function(E,step,t){var bar=Math.floor(step/16),s=step%16,ch=this.bars[bar%4],S=E.stepSec,lvl=Math.min(1,Math.floor(step/64));
+    if(s%4===0)E.clack(t,0.05,s%8?1100:1500); // the clock
+    var r=_root(ch,2);if(s%2===0)E.bass([r,r,r+7,r,r+12,r,r+7,r+6][s/2],t,1.2*S,0.11,{lp:700});
+    if(s===0||s===10)E.kick(t,0.2);if(s===8)E.taiko(t,0.12,62);if(lvl>=1&&(s===4||s===12))E.snare(t,0.04);
+    _melAt(E,this.mel,bar,s,t,function(m,tt,d){E.flute(m,tt,Math.max(d,0.14),0.045,{dest:E.pan(0.2)});E.bell(m+12,tt,0.3,0.008)});
+    if(s===0)E.pad(_voicing(ch,4),t,16*S,0.035,{lp:800});
+    if(lvl>=1){if(s%4===2)E.koto(_tone(ch,4,[0,2,1,2][(s>>2)%4]),t,0.16,0.03,{dest:E.pan(-0.3)});
+      if(s===14&&bar%2)E.voice({f:_hz(_root(ch,5)),t:t,dur:0.5,vol:0.03,type:'triangle',slideTo:_hz(_root(ch,5)-6),slideDur:0.5,a:0.02,sus:0.8,vib:true})}
   }},
 // VICTORY — a fighter's win anthem, not a kids' fanfare: E minor → heroic lift, 140 BPM, distorted bass, power brass,
 // taiko + crash on the downbeats, a soaring lead an octave up
@@ -784,6 +833,8 @@ function initBus(){
   mine.subscribe('you',function(m){if(m.data.did===did){joined=true;_rejoin=false;onYou(m.data)}});
   mine.subscribe('peek',function(m){if(m.data.did===did&&curQ&&m.data.qid===curQ.qid){peek=m.data;drawSpect()}});
   mine.subscribe('emote',function(m){if(m.data.did===did)emoToast(m.data.n,m.data.e)});
+  mine.subscribe('renamed',function(m){if(m.data.did!==did)return;if(m.data.ok){myName=m.data.name;try{localStorage.setItem('ob_name',myName)}catch(e){}editName=false;renameErr=''}
+    else renameErr=m.data.empty?'Type your name first. 名前を入れてね。':'"'+escHTML(m.data.name)+'" is already playing — add an initial. その名前は使われています。';render()});
   mine.subscribe('name-taken',function(m){if(m.data.did!==did)return;joined=false;me=null;nameErr=m.data.empty?'Type your name first. 名前を入れてね。':'"'+escHTML(m.data.name)+'" is already playing — add an initial. その名前は使われています。';render()});
   var gotImg=function(m){var d=m.data;if(!d||!d.key||!d.data||(d.did&&d.did!==did))return;var had=IMGS[d.key];IMGS[d.key]=d.data;
     if(!had&&document.querySelector('.qpic.load')){if(curQ&&curQ.img===d.key&&$('qmount')&&qPhase==='go')mountQ($('qmount'),curQ,true);_spMounted=null;if(typeof drawSpect==='function')drawSpect()}};
@@ -859,7 +910,9 @@ function render(){
   else if(ph==='q')h=headerHTML()+qScreenHTML();
   else if(ph==='rev')h=headerHTML()+revHTML();
   else if(ph==='end')h=endHTML();
+  var ri=editName&&$('renIn'),rv=ri?ri.value:null,rf=ri&&document.activeElement===ri,rs=ri?ri.selectionStart:0; // keep what they're typing when the lobby redraws
   a.innerHTML=h+palPop();
+  if(rv!==null){var r2=$('renIn');if(r2){r2.value=rv;if(rf){r2.focus();try{r2.setSelectionRange(rs,rs)}catch(e){}}}}
   if(ph==='q'&&qPhase==='go'&&myTurn(me)){mountQ($('qmount'),curQ,true);drawTimer()}
   if(ph==='q'&&me.ghost&&me.sub==='living')drawSpect();
 }
@@ -886,15 +939,27 @@ function rulesMini(){ // numbered, in the same order as the game loop / big-scre
   return '<div class="rmini"><div class="rt">HOW TO PLAY · 遊び方</div><div class="rtiles">'+
     t('⚔️','','Same word, 1 v 1. <em>Answer right in time!</em>','同じ単語で対決。時間内に正解！')+
     t('💔','red','Only you made it? <em>Your rival loses a ❤️</em>. Both ✓ / both ✗ = safe','自分だけ正解→相手の❤️が減る。両方正解・両方ミス→セーフ')+
-    t('👻','ghost','0 ❤️ = <em>ghost</em>. Ghosts answer their own word','❤️が0でおばけに。おばけ用の単語に答える')+
+    t('👻','ghost','0 ❤️ = <em>ghost</em>. Ghosts answer the same word first','❤️が0でおばけに。おばけが先に同じ単語に答える')+
     t('🎯','ghost','Ghost right → <em>curse a player</em>. Wrong → <em>float over their answers</em> 👻. 3 right in a row = 🔥 ×2','正解→呪う相手を選ぶ。不正解→答えの上を漂う。3連続正解で呪い2倍')+
     t('⚡','yel','Challenge a classmate → DUEL: both right? <em>Faster wins</em>','対戦を申し込める。対決は速い方の勝ち！')+
     t('🏆','yel','4 or fewer left: <em>answer right in time = safe</em>. Miss = lose a ❤️','残り4人以下：時間内に正解ならセーフ、ミスで❤️が減る')+
     t('👑','pink','<em>Last one standing wins!</em>','最後まで残った人の勝ち！')+
     '</div></div>';
 }
+// ✏️ fix a typed name in the lobby (user 7 Dec). Hidden when the name came from the class list.
+var editName=false,renameErr='';
+function ownName(){var R=st&&st.roster;return !(R&&R.some(function(x){return x.l===me.nm}))}
+function startRename(){editName=true;renameErr='';render();setTimeout(function(){var i=$('renIn');if(i){i.focus();i.select()}},30)}
+function doRename(){var i=$('renIn'),v=(i?i.value:'')||'';v=Array.from(v.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim()).slice(0,12).join('');
+  if(!v){renameErr='Type your name first. 名前を入れてね。';render();return}
+  if(v===me.nm){editName=false;render();return}
+  renameErr='';pub('rename',{did:did,name:v});_renameTo=v}
+var _renameTo=null;
 function lobbyHTML(){
-  return '<div class="center top"><div class="lob"><div class="hero">'+mascotSVG(me.n,{num:false})+'</div><div><div class="msg">You are… あなたは…</div><div class="youare">'+escHTML(me.nm)+'</div>'+
+  var nmBlock=editName?'<div class="namebox ren"><input id="renIn" maxlength="12" autocomplete="off" value="'+escHTML(me.nm)+'" onkeydown="if(event.key===\'Enter\')doRename();if(event.key===\'Escape\'){editName=false;render()}"></div>'+
+      (renameErr?'<div class="msg err">'+renameErr+'</div>':'')+'<div class="renb"><button class="big sm2" onclick="doRename()">✓ Save · 保存</button><button class="lnk" onclick="editName=false;renameErr=\'\';render()">Cancel · キャンセル</button></div>'
+    :'<div class="youare">'+escHTML(me.nm)+'</div>'+(ownName()?'<button class="lnk ren" onclick="startRename()">✏️ Edit name · 名前を直す</button>':'');
+  return '<div class="center top"><div class="lob"><div class="hero">'+mascotSVG(me.n,{num:false})+'</div><div><div class="msg">You are… あなたは…</div>'+nmBlock+
     '<div class="msg">Wait for the teacher · 先生を待とう <span class="dot'+(ready?' on':'')+'"></span></div></div></div>'+
     '<div class="mypal"><div class="msg">🎨 Pick your colors · 色をえらぼう</div>'+palSwatches(myPal,'setMyPal',true)+'</div>'+rulesMini()+'</div>';
 }
@@ -932,11 +997,13 @@ function vsHTML(small){
 // list of ghosts on me. mode 'aim' = aiming (may still fizzle) · 'armed' = their curse is on
 function hauntedHTML(list,big,mode){
   if(!list||!list.length)return '';
-  var aiming=mode==='aim',many=list.length>8,cnt={};list.forEach(function(h){cnt[h.type]=(cnt[h.type]||0)+1});
+  var aiming=mode==='aim',many=list.length>8,cnt={},en={};list.forEach(function(h){cnt[h.type]=(cnt[h.type]||0)+1;en[h.type]=(en[h.type]||0)+(h.w||1)});
+  var mx=aiming?[]:HAUNT_ORDER.filter(function(k){return (en[k]||0)>=4}); // 4 = MAX curse energy (CURSE_CAP on the big screen)
   // a crowd of ghosts (the final): a few faces + counts per curse, so the strip doesn't eat the screen
   var faces=many?list.slice(0,big?6:4):list;
   return '<div class="haunted'+(big?' hbig':'')+(aiming?' aiming':'')+'"><div class="gh">'+faces.map(function(h){return '<div class="hg"><div class="hga fl">'+ghostSVG(h.n)+'</div>'+(many?'':'<span>'+HAUNTS[h.type].e+'</span><small>'+escHTML(h.nm)+'</small>')+'</div>'}).join('')+
-    (many?'<div class="hcount">呪力 '+list.length+' · '+HAUNT_ORDER.filter(function(k){return cnt[k]}).map(function(k){return HAUNTS[k].e+'Lv.'+lvOf(cnt[k])}).join(' ')+'</div>':'')+'</div>'+
+    (many?'<div class="hcount">呪力 '+list.length+' · '+HAUNT_ORDER.filter(function(k){return cnt[k]}).map(function(k){return HAUNTS[k].e+'Lv.'+lvOf(en[k])}).join(' ')+'</div>':'')+'</div>'+
+    (mx.length===3?'<div class="tmax">☠️ MAX CURSE ×3 · 呪い全開！</div>':mx.length?'<div class="cmaxes">'+mx.map(function(k){return '<span class="cmax">'+HAUNTS[k].e+' '+HAUNTS[k].en+' MAX</span>'}).join('')+'</div>':'')+
     (big?'<div class="htxt">'+(aiming?'🎯 '+list.length+' ghost'+(list.length>1?'s are':' is')+' aiming at you! If they get the word right, it hits.<br><span class="jp">おばけに狙われている！正解されると呪いが発動</span>':'👻 '+(many?list.length+' ghosts are':list.map(function(h){return escHTML(h.nm)}).join(', ')+(list.length>1?' are':' is'))+' cursing you!<br><span class="jp">おばけにたたられている！</span>')+'</div>':'')+'</div>';
 }
 function matchHTML(){
