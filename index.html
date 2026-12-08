@@ -31,8 +31,8 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 .rn{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 6px;font-weight:800;font-size:17px}
 .rn.taken{opacity:.35}.rn.ab{border-style:dashed;opacity:.6}.rn small{display:block;font-size:11px;color:var(--green)}
 .fl{animation:float 2.2s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-6px)}}
-.lob{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;text-align:left}
-.hero{width:clamp(110px,24vh,190px);height:clamp(124px,27vh,214px)}.hero.sm{width:110px;height:124px}
+.lob{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;text-align:left;flex-shrink:0}.center.top>*{flex-shrink:0}
+.hero{width:clamp(110px,24vh,190px);height:clamp(124px,27vh,214px)}.editor{display:flex;flex-direction:column;gap:8px;width:min(560px,94vw);margin:4px auto 0}.edr{display:flex;align-items:center;gap:10px}.eda{width:64px;height:52px;font-size:24px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid var(--line);color:#fff;flex-shrink:0}.eda:active{transform:scale(.93);background:rgba(255,255,255,.18)}.edl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:rgba(0,0,0,.25)}.edl small{font-size:13px;color:var(--dim)}.edl b{font-size:20px}.edl .sw{display:inline-block;width:44px;height:22px;border-radius:11px;border:2px solid #fff}.herow{display:flex;flex-direction:column;align-items:center;gap:6px}.swapb{font-size:16px;padding:6px 12px;border:2px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06)}.hero.swapin{animation:swapin .55s cubic-bezier(.2,1.6,.4,1)}@keyframes swapin{0%{transform:scale(.3) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}.hero.sm{width:110px;height:124px}
 .youare{font-family:var(--disp);font-weight:800;font-size:clamp(32px,7vw,52px);color:var(--yellow);line-height:1}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block}.dot.on{background:var(--green)}
 .rmini{width:min(760px,100%);background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px;text-align:left}
@@ -74,7 +74,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 .qhint{font-size:13px;color:var(--dim)}
 .chs{flex:1;display:grid;gap:10px;overflow-y:auto;align-content:stretch;grid-auto-rows:minmax(64px,1fr);min-height:0} /* answers fill the screen (user: lots of empty space) */.chs.c2{grid-template-columns:1fr 1fr}.chs.c3{grid-template-columns:1fr 1fr 1fr}
 .ch{background:var(--panel2);border:3px solid var(--line);border-radius:14px;padding:clamp(10px,2.2vh,20px) 8px;font-size:clamp(22px,min(5vh,4.4vw),46px);font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.35)}
-.chs.many{grid-auto-rows:minmax(44px,1fr)}.chs.many .ch{padding:6px 4px;font-size:clamp(16px,min(3.4vh,3vw),28px)}
+.chs.many{grid-auto-rows:minmax(44px,1fr)}.chs.many .ch{padding:6px 4px;font-size:clamp(20px,min(4.8vh,4.4vw),40px);line-height:1.1;overflow-wrap:anywhere} /* (user 7 Dec PM) Doppelgänger grid: bigger text */
 .ch:active{transform:translateY(3px);background:var(--line)}
 .drift{flex:1;position:relative;min-height:0;border:2px dashed rgba(184,242,230,.25);border-radius:14px;overflow:hidden}
 .ch.dr{position:absolute;left:0;top:0;padding:10px 14px;white-space:nowrap;will-change:transform}
@@ -299,56 +299,166 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
 <div id="app"></div><div id="slams"></div>
 <script src="https://cdn.ably.com/lib/ably.min-2.js"></script>
 <script>
-var MASCOT_COLORS=['#ff5d8f','#ffb703','#3ddc97','#4cc9f0','#9b5de5','#ff7b29','#2ec4b6','#f15bb5','#4895ef','#a7c957','#e63946','#b5838d'];
+// ══════════ mochi drawing ══════════
+// A mochi's look = 6 parts the student edits in the lobby (user 8 Dec): colour · eyes · face (mouth) · blush · accessory · accessory colour.
+// look = {c, e, m, b, a, k}: c/e/m/b/k are indices, a is an accessory key (ACC_ORDER); k picks one of the accessory's 5 colours;
+// a2 = a 2nd accessory (default designs only). Everyone draws mochi by player number n; LOOK_HOOK(n) returns that player's
+// edited look (big screen: from the player, tablet: from the big screen's state). No look → the default design for number n.
+var MASCOT_COLORS=['#ff5d8f','#ffb703','#3ddc97','#4cc9f0','#9b5de5','#ff7b29','#2ec4b6','#f15bb5','#4895ef','#a7c957','#e63946','#b5838d',
+  '#f2ece2','#8d99ae','#c3aed6','#ffb4a2','#34303f','#8b5a3c']; // + cream, grey, lavender, peach (8 Dec) · black, brown (8 Dec)
+var EYE_NAMES=['Dots','Happy','Sparkly','Sleepy','Wink','Stars','Hearts','> <','Teary'];
+var MOUTH_NAMES=['Smile','Smile + fangs','Open','Open + fangs','Cat','Cat + fangs','O','Tongue','Grin','Smirk','Pout'];
+var BLUSH_NAMES=['Blush','None','Rosy','///','Freckles','Spirals','Tear drop'];
+var ACC_ORDER=['none','sprout','flower','bow','party','crown','halo','cat','bunny','bear','fox','dog','horns','ant',
+  'headphones','glasses','sunglasses','bandana','pompom','beanie','beret','cap','visor','cowboy','fedora','straw','tophat','wizard',
+  'pirate','helmet','hardhat','cone'];
+var ACC_NAMES={none:'None',sprout:'Sprout',flower:'Flower',bow:'Bow',party:'Party hat',crown:'Crown',halo:'Halo',cat:'Cat ears',bunny:'Bunny ears',
+  bear:'Bear ears',fox:'Fox ears',dog:'Dog ears',horns:'Horns',ant:'Antenna',headphones:'Headphones',glasses:'Glasses',sunglasses:'Sunglasses',
+  bandana:'Bandana',pompom:'Bobble hat',beanie:'Beanie',beret:'Beret',cap:'Cap',visor:'Visor',cowboy:'Cowboy hat',fedora:'Fedora',
+  straw:'Straw hat',tophat:'Top hat',wizard:'Wizard hat',pirate:'Pirate hat',helmet:'Helmet',hardhat:'Hard hat',cone:'Traffic cone'};
+// each accessory's own main colour first (null = follow the body colour), then 4 more picked from GEN so every accessory has 5
+var ACC_BASE={sprout:'#52b788',flower:'#ffd1e3',bow:'#ff4d8d',party:'#ffd166',crown:'#ffd60a',halo:'#ffd60a',cat:null,bunny:'#ffffff',bear:null,
+  fox:'#ff7b29',dog:'#8d5524',horns:'#fff1d6',ant:'#ffd60a',headphones:'#3a3354',glasses:'#2b2140',sunglasses:'#14121f',bandana:'#e63946',
+  pompom:null,beanie:'#2ec4b6',beret:'#d62839',cap:'#e63946',visor:'#06d6a0',cowboy:'#b5652f',fedora:'#5c6080',straw:'#f4d58d',
+  tophat:'#1d1a2b',wizard:'#7b55c7',pirate:'#1d1a2b',helmet:'#c9d1d9',hardhat:'#ffd60a',cone:'#ff7b00'};
+var ACC_FIXED={ant:['#ffd60a','#ff5d8f','#4cc9f0','#c77dff','#3ddc97']};
+var GEN=['#e63946','#4895ef','#ffd60a','#3ddc97','#9b5de5','#ff7b29','#f15bb5','#f2ece2','#1d1a2b'];
+function hexDist(a,b){var x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.abs((x>>16)-(y>>16))+Math.abs((x>>8&255)-(y>>8&255))+Math.abs((x&255)-(y&255))}
+function accCols(a,body){if(ACC_FIXED[a])return ACC_FIXED[a];var b0=ACC_BASE[a]||body||'#888888';
+  return [b0].concat(GEN.filter(function(g){return hexDist(g,b0)>150}).slice(0,4))}
+var ACC_K=5,LOOK_KEYS=['c','e','m','b','a','k'],LOOK_N={c:MASCOT_COLORS.length,e:EYE_NAMES.length,m:MOUTH_NAMES.length,b:BLUSH_NAMES.length,a:ACC_ORDER.length,k:ACC_K};
+var LOOK_HOOK=null,INK='#2b2140';
 function shadeHex(hex,amt){
   var c=parseInt(hex.slice(1),16),r=c>>16,g=(c>>8)&255,b=c&255,f=amt<0?0:255,p=Math.abs(amt);
   r=Math.round((f-r)*p+r);g=Math.round((f-g)*p+g);b=Math.round((f-b)*p+b);
   return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
 }
-function mascotLook(n){
-  var h=Math.imul(n+7,2654435761)>>>0;
-  return {col:MASCOT_COLORS[n%12],eyes:(h>>>5)%4,mouth:(h>>>9)%3,acc:(h>>>13)%9};
-}
-function mascotColor(n){return mascotLook(n).col}
+function lum(hex){var c=parseInt(hex.slice(1),16);return (0.299*(c>>16)+0.587*(c>>8&255)+0.114*(c&255))/255}
+// the default designs (numbers 1–40 reviewed by the user 8 Dec): old accessory numbers → keys; old mouths 0/1/2 → smile/open/cat
+var OLD_ACC=['none','sprout','party','bow','ant','headphones','crown','pompom','horns'],OLD_M=[0,2,4];
+var DEF_OVR={15:'cat',17:'glasses',34:'flower',36:'bandana',38:'wizard'},DEF_ANT={5:0,7:1,24:2,26:3,28:4};
+function defLook(n){var h=Math.imul(n+7,2654435761)>>>0,a=DEF_OVR[n]||OLD_ACC[(h>>>13)%9];
+  return {c:n%12,e:(h>>>5)%4,m:OLD_M[(h>>>9)%3],b:0,a:a,k:a==='ant'?(DEF_ANT[n]!=null?DEF_ANT[n]:n%5):0,a2:n===17?'sprout':null}}
+function lookStr(L){return L?[L.c,L.e,L.m,L.b,L.a,L.a==='none'?0:L.k||0].join('.'):''} // identity (no two mochi share one)
+function lookWire(L){return L?lookStr(L)+(L.a2?'.'+L.a2:''):''}                       // what tablets get / store
+function lookParse(s){if(!s)return null;var p=String(s).split('.');if(p.length<5)return null;
+  var a=p[4]==='antY'||/^ant[PCVG]$/.test(p[4])?'ant':p[4],L={c:+p[0]||0,e:+p[1]||0,m:+p[2]||0,b:+p[3]||0,a:ACC_NAMES[a]?a:'none',k:+p[5]||0,a2:ACC_NAMES[p[6]]?p[6]:null};
+  L.c=Math.min(L.c,LOOK_N.c-1);L.e=Math.min(L.e,LOOK_N.e-1);L.m=Math.min(L.m,LOOK_N.m-1);L.b=Math.min(L.b,LOOK_N.b-1);L.k=Math.min(L.k,ACC_K-1);return L}
+function mascotLook(n){var L=LOOK_HOOK&&LOOK_HOOK(n);if(L&&typeof L==='string')L=lookParse(L);return L||defLook(n)}
+function mascotColor(n){return MASCOT_COLORS[mascotLook(n).c%MASCOT_COLORS.length]}
+var BEHIND={headphones:1,cat:1,bunny:1,bear:1,fox:1};
+function accBehind(a,ac,d){var dk=shadeHex(ac,-0.35);switch(a){
+  case 'headphones':return '<path d="M13 52 Q13 6 50 6 Q87 6 87 52" fill="none" stroke="'+ac+'" stroke-width="6" stroke-linecap="round"/>';
+  case 'cat':return '<path d="M20 40 L22 6 L46 22 Z M80 40 L78 6 L54 22 Z" fill="'+ac+'" stroke="'+d+'" stroke-width="3" stroke-linejoin="round"/><path d="M25 30 L26 14 L38 23 Z M75 30 L74 14 L62 23 Z" fill="#ff9ebb"/>';
+  case 'fox':return '<path d="M18 42 L20 2 L46 22 Z M82 42 L80 2 L54 22 Z" fill="'+ac+'" stroke="#2b2140" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 2 L22 14 L28 10 Z M80 2 L78 14 L72 10 Z" fill="#2b2140"/><path d="M24 32 L25 16 L38 24 Z M76 32 L75 16 L62 24 Z" fill="#fff4e6"/>';
+  case 'bunny':return '<ellipse cx="35" cy="9" rx="8.5" ry="17" fill="'+ac+'" stroke="#2b2140" stroke-width="2.4" transform="rotate(-14 35 9)"/><ellipse cx="65" cy="9" rx="8.5" ry="17" fill="'+ac+'" stroke="#2b2140" stroke-width="2.4" transform="rotate(14 65 9)"/>'+
+    '<ellipse cx="35" cy="10" rx="4" ry="11" fill="#ffb3c8" transform="rotate(-14 35 10)"/><ellipse cx="65" cy="10" rx="4" ry="11" fill="#ffb3c8" transform="rotate(14 65 10)"/>';
+  case 'bear':return '<circle cx="24" cy="24" r="11" fill="'+ac+'" stroke="'+d+'" stroke-width="3"/><circle cx="76" cy="24" r="11" fill="'+ac+'" stroke="'+d+'" stroke-width="3"/><circle cx="24" cy="24" r="5.5" fill="'+shadeHex(ac,-0.2)+'"/><circle cx="76" cy="24" r="5.5" fill="'+shadeHex(ac,-0.2)+'"/>';
+  }return ''}
+function accFront(a,ac){var dk=shadeHex(ac,-0.3),lt=shadeHex(ac,0.3),O='stroke="#2b2140"';switch(a){
+  case 'sprout':return '<path d="M50 19 V6" stroke="#2d6a4f" stroke-width="3"/><ellipse cx="42" cy="7" rx="8" ry="4.5" fill="'+ac+'" transform="rotate(-25 42 7)"/><ellipse cx="58" cy="5" rx="8" ry="4.5" fill="'+lt+'" transform="rotate(25 58 5)"/>';
+  case 'party':return '<path d="M38 22 L52 -4 L64 21 Z" fill="'+ac+'" '+O+' stroke-width="2" stroke-linejoin="round"/><path d="M42 15 L58 13 M46 7 L56 6" stroke="'+(lum(ac)>.5?'#ef476f':'#fff')+'" stroke-width="3"/><circle cx="52" cy="-4" r="4" fill="'+(lum(ac)>.5?'#ef476f':'#fff')+'"/>';
+  case 'bow':return '<path d="M66 24 L56 15 L57 30 Z M66 24 L76 15 L75 30 Z" fill="'+ac+'" '+O+' stroke-width="1.5" stroke-linejoin="round"/><circle cx="66" cy="23" r="3.5" fill="'+lt+'" '+O+' stroke-width="1.5"/>';
+  case 'headphones':return '<rect x="4" y="42" width="12" height="20" rx="5" fill="'+ac+'" '+O+' stroke-width="1.2"/><rect x="84" y="42" width="12" height="20" rx="5" fill="'+ac+'" '+O+' stroke-width="1.2"/>';
+  case 'crown':return '<path d="M34 22 L34 6 L42 14 L50 2 L58 14 L66 6 L66 22 Z" fill="'+ac+'" stroke="'+shadeHex(ac,-0.4)+'" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.6" fill="'+(hexDist(ac,'#e63946')<150?'#4895ef':'#e63946')+'"/>';
+  case 'pompom':return '<path d="M22 32 Q50 -2 78 32 Z" fill="'+ac+'" '+O+' stroke-width="2"/><rect x="20" y="27" width="60" height="8" rx="4" fill="#fff" '+O+' stroke-width="2"/><circle cx="50" cy="8" r="6" fill="#fff" '+O+' stroke-width="2"/>';
+  case 'horns':return '<path d="M28 27 Q22 12 30 6 Q32 18 38 22 Z M72 27 Q78 12 70 6 Q68 18 62 22 Z" fill="'+ac+'" '+O+' stroke-width="2" stroke-linejoin="round"/>';
+  case 'ant':return '<path d="M50 21 Q44 14 50 8" fill="none" stroke="#2b2140" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="20.5" rx="6" ry="2.6" fill="#2b2140"/>'+
+      '<circle cx="51" cy="1" r="11" fill="'+ac+'" opacity=".3"/><circle cx="51" cy="1" r="8" fill="'+ac+'" '+O+' stroke-width="2.4"/><circle cx="48.3" cy="-1.8" r="2.6" fill="#fff" opacity=".9"/>';
+  case 'glasses':return '<circle cx="37" cy="52" r="11" fill="rgba(255,255,255,.18)" stroke="'+ac+'" stroke-width="2.8"/><circle cx="63" cy="52" r="11" fill="rgba(255,255,255,.18)" stroke="'+ac+'" stroke-width="2.8"/><path d="M48 51 Q50 48.5 52 51 M26 50 L16 46 M74 50 L84 46" fill="none" stroke="'+ac+'" stroke-width="2.8" stroke-linecap="round"/><path d="M31 46 l5 -3" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>';
+  case 'sunglasses':return '<path d="M25 46 H48 V53 Q48 60 40 60 H32 Q25 60 25 53 Z M52 46 H75 V53 Q75 60 68 60 H60 Q52 60 52 53 Z" fill="'+ac+'" '+O+' stroke-width="2"/><path d="M48 48 H52 M25 47 L13 44 M75 47 L87 44" stroke="#2b2140" stroke-width="2.6" stroke-linecap="round"/><path d="M29 50 l6 -2.5 M56 50 l6 -2.5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
+  case 'flower':return [0,72,144,216,288].map(function(d){var r=d*Math.PI/180;return '<circle cx="'+(68+9*Math.cos(r)).toFixed(1)+'" cy="'+(15+9*Math.sin(r)).toFixed(1)+'" r="7.5" fill="'+ac+'" '+O+' stroke-width="2"/>'}).join('')+
+      '<circle cx="68" cy="15" r="5.5" fill="'+(hexDist(ac,'#ffd60a')<150?'#ff7b29':'#ffd60a')+'" '+O+' stroke-width="2"/><path d="M55 26 q-8 4 -13 1 q5 -8 13 -1z" fill="#52b788" '+O+' stroke-width="1.6"/>';
+  case 'bandana':return '<path d="M10 44 Q50 6 90 44" fill="none" stroke="#2b2140" stroke-width="10.5" stroke-linecap="round"/><path d="M10 44 Q50 6 90 44" fill="none" stroke="'+ac+'" stroke-width="7.5" stroke-linecap="round"/>'+
+      '<path d="M30 25 q3 3 6 0 M47 18 q3 3 6 0 M64 23 q3 3 6 0" fill="none" stroke="'+(lum(ac)>.8?'#e63946':'#fff')+'" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>'+
+      '<path d="M86 40 Q98 30 101 40 Q95 44 89 44 Z M87 45 Q99 50 96 62 Q89 56 85 48 Z" fill="'+ac+'" '+O+' stroke-width="2" stroke-linejoin="round"/><circle cx="87" cy="43" r="4.5" fill="'+dk+'" '+O+' stroke-width="2"/>';
+  case 'wizard':return '<ellipse cx="50" cy="22" rx="30" ry="6" fill="'+dk+'" '+O+' stroke-width="2"/><path d="M30 21 Q40 6 46 -4 Q52 -10 60 -6 Q55 -3 58 6 Q62 15 70 21 Z" fill="'+ac+'" '+O+' stroke-width="2" stroke-linejoin="round"/>'+
+      '<path d="M33 18 Q50 23 67 18" fill="none" stroke="#ffd60a" stroke-width="3.5"/><path d="M52 5 l1.6 3.4 3.7 .4 -2.8 2.5 .8 3.6 -3.3 -1.9 -3.3 1.9 .8 -3.6 -2.8 -2.5 3.7 -.4z" fill="#ffd60a"/>';
+  case 'halo':return '<ellipse cx="50" cy="3" rx="19" ry="5.5" fill="none" stroke="'+lt+'" stroke-width="7" opacity=".45"/><ellipse cx="50" cy="3" rx="19" ry="5.5" fill="none" stroke="'+ac+'" stroke-width="3.6"/>';
+  case 'cap':return '<path d="M22 26 Q24 0 50 0 Q76 0 78 26 Z" fill="'+ac+'" '+O+' stroke-width="2.2" stroke-linejoin="round"/><path d="M50 0 V26 M36 3 Q34 14 36 26 M64 3 Q66 14 64 26" fill="none" stroke="#2b2140" stroke-width="1.2" opacity=".5"/>'+
+      '<path d="M62 24 Q86 18 97 27 Q84 32 62 29 Z" fill="'+dk+'" '+O+' stroke-width="2.2" stroke-linejoin="round"/><circle cx="50" cy="0" r="2.8" fill="'+dk+'" '+O+' stroke-width="1.4"/>';
+  case 'tophat':return '<ellipse cx="50" cy="21" rx="28" ry="5.5" fill="'+ac+'" '+O+' stroke-width="2"/><path d="M36 21 V-3 Q50 -6 64 -3 V21 Z" fill="'+ac+'" '+O+' stroke-width="2"/><rect x="36" y="11" width="28" height="6" fill="'+(hexDist(ac,'#e63946')<150?'#1d1a2b':'#e63946')+'"/><path d="M41 0 V9" stroke="#fff" stroke-width="2" opacity=".25" stroke-linecap="round"/>';
+  case 'cone':return '<rect x="30" y="18" width="40" height="7" rx="2" fill="'+dk+'" '+O+' stroke-width="2"/><path d="M36 19 L46 -7 H54 L64 19 Z" fill="'+ac+'" '+O+' stroke-width="2" stroke-linejoin="round"/>'+
+      '<path d="M41.2 6 H58.8 L60.6 11 H39.4 Z M45 -3 H55 L56.2 1 H43.8 Z" fill="'+(lum(ac)>.8?'#e63946':'#fff')+'"/>';
+  case 'cowboy':return '<path d="M6 18 Q10 30 50 30 Q90 30 94 18 Q84 24 50 24 Q16 24 6 18 Z" fill="'+dk+'" '+O+' stroke-width="2.2" stroke-linejoin="round"/><path d="M30 25 Q28 2 40 2 Q46 2 50 8 Q54 2 60 2 Q72 2 70 25 Z" fill="'+ac+'" '+O+' stroke-width="2.2" stroke-linejoin="round"/><path d="M31 20 Q50 24 69 20" fill="none" stroke="'+shadeHex(ac,-0.55)+'" stroke-width="3.5"/>';
+  case 'fedora':return '<ellipse cx="50" cy="22" rx="33" ry="6" fill="'+dk+'" '+O+' stroke-width="2"/><path d="M32 21 Q31 2 44 3 Q50 8 56 3 Q69 2 68 21 Z" fill="'+ac+'" '+O+' stroke-width="2" stroke-linejoin="round"/><path d="M32 16 Q50 20 68 16" fill="none" stroke="#1d1a2b" stroke-width="4"/>';
+  case 'beanie':return '<path d="M16 32 Q16 -2 50 -2 Q84 -2 84 32 Z" fill="'+ac+'" '+O+' stroke-width="2.2"/><path d="M38 1 V30 M50 -2 V30 M62 1 V30 M27 8 V30 M73 8 V30" stroke="'+dk+'" stroke-width="2"/>'+
+      '<rect x="13" y="25" width="74" height="11" rx="5" fill="'+dk+'" '+O+' stroke-width="2.2"/><path d="M20 27 V34 M27 27 V34 M34 27 V34 M41 27 V34 M48 27 V34 M55 27 V34 M62 27 V34 M69 27 V34 M76 27 V34" stroke="'+ac+'" stroke-width="2"/>';
+  case 'beret':return '<ellipse cx="45" cy="16" rx="30" ry="10" fill="'+ac+'" '+O+' stroke-width="2.2" transform="rotate(-8 45 16)"/><path d="M48 6 L50 0" stroke="#2b2140" stroke-width="3" stroke-linecap="round"/><path d="M22 20 Q45 27 70 16" fill="none" stroke="'+dk+'" stroke-width="2.5"/>';
+  case 'straw':return '<ellipse cx="50" cy="22" rx="44" ry="8.5" fill="'+dk+'" '+O+' stroke-width="2.2"/><path d="M30 22 Q30 2 50 2 Q70 2 70 22 Z" fill="'+ac+'" '+O+' stroke-width="2.2"/><path d="M30.5 16 Q50 21 69.5 16" fill="none" stroke="'+(hexDist(ac,'#e63946')<150?'#1d1a2b':'#e63946')+'" stroke-width="4.5"/>'+
+      '<path d="M16 20 Q50 28 84 20" fill="none" stroke="'+shadeHex(ac,-0.45)+'" stroke-width="1.4" stroke-dasharray="3 3"/>';
+  case 'dog':return '<path d="M22 24 Q4 28 6 58 Q16 60 22 46 Q26 36 30 26 Z M78 24 Q96 28 94 58 Q84 60 78 46 Q74 36 70 26 Z" fill="'+ac+'" '+O+' stroke-width="2.4" stroke-linejoin="round"/>';
+  case 'pirate':return '<path d="M8 24 Q20 -4 50 -6 Q80 -4 92 24 Q70 14 50 16 Q30 14 8 24 Z" fill="'+ac+'" '+O+' stroke-width="2.2" stroke-linejoin="round"/><path d="M12 22 Q30 12 50 14 Q70 12 88 22" fill="none" stroke="#ffd60a" stroke-width="2.5"/>'+
+      '<circle cx="50" cy="3" r="5" fill="#fff"/><path d="M47 2 h1.6 M51.4 2 h1.6 M48 6 h4" stroke="#1d1a2b" stroke-width="1.4" stroke-linecap="round"/><path d="M42 9 L58 14 M58 9 L42 14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+  case 'helmet': // (8 Dec) refitted: a dome that hugs the top of the head, rim just above the eyes
+    return '<path d="M9 46 C9 22 26 12 50 12 C74 12 91 22 91 46 Q50 34 9 46 Z" fill="'+ac+'" '+O+' stroke-width="2.4" stroke-linejoin="round"/><path d="M9 46 Q50 34 91 46" fill="none" stroke="'+dk+'" stroke-width="4"/>'+
+      '<path d="M50 12 V38" stroke="'+dk+'" stroke-width="3"/><path d="M24 26 Q34 17 46 15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>'+
+      '<path d="M50 12 Q45 2 55 -2 Q53 3 60 2 Q56 9 50 12 Z" fill="#e63946" '+O+' stroke-width="1.6"/>';
+  case 'hardhat':return '<path d="M20 26 Q20 -2 50 -2 Q80 -2 80 26 Z" fill="'+ac+'" '+O+' stroke-width="2.2"/><rect x="12" y="23" width="76" height="7" rx="3.5" fill="'+dk+'" '+O+' stroke-width="2.2"/><path d="M44 -1 Q44 12 44 24 M56 -1 Q56 12 56 24" stroke="'+dk+'" stroke-width="3"/>';
+  case 'visor':return '<path d="M10 42 Q50 12 90 42" fill="none" stroke="#2b2140" stroke-width="8" stroke-linecap="round"/><path d="M10 42 Q50 12 90 42" fill="none" stroke="'+ac+'" stroke-width="5" stroke-linecap="round"/>'+
+      '<path d="M24 30 Q50 18 76 30 Q72 42 50 42 Q28 42 24 30 Z" fill="'+ac+'" fill-opacity=".85" '+O+' stroke-width="2.2" stroke-linejoin="round"/><path d="M32 33 Q50 27 68 33" fill="none" stroke="#fff" stroke-width="1.8" opacity=".6"/>';
+  }return ''}
+function eyesSVG(e,ink){var s='';
+  [37,63].forEach(function(x,i){var t=e;if(e===4)t=i?1:0; // wink: one dot, one happy arc
+    if(t===0)s+='<circle cx="'+x+'" cy="52" r="6" fill="'+ink+'"/><circle cx="'+(x+2)+'" cy="50" r="2" fill="#fff"/>';
+    else if(t===1)s+='<path d="M'+(x-6)+' 54 Q'+x+' 45 '+(x+6)+' 54" fill="none" stroke="'+ink+'" stroke-width="3.6" stroke-linecap="round"/>';
+    else if(t===2)s+='<circle cx="'+x+'" cy="51" r="8.5" fill="#fff" stroke="'+INK+'" stroke-width="2"/><circle cx="'+(x+1)+'" cy="52" r="5" fill="'+INK+'"/><circle cx="'+(x+3)+'" cy="50" r="1.8" fill="#fff"/>';
+    else if(t===3)s+='<path d="M'+(x-6)+' 51 a6 6 0 0 0 12 0 z" fill="'+ink+'"/><path d="M'+(x-7)+' 50.5 h14" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+    else if(t===5){var p=[];for(var k=0;k<10;k++){var r=k%2?3.2:8,a=-Math.PI/2+k*Math.PI/5;p.push((x+r*Math.cos(a)).toFixed(1)+' '+(52+r*Math.sin(a)).toFixed(1))}
+      s+='<path d="M'+p.join(' L')+' Z" fill="#ffd60a" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'}
+    else if(t===6)s+='<path d="M'+x+' 58 C'+(x-9)+' 52 '+(x-7)+' 44 '+x+' 48.5 C'+(x+7)+' 44 '+(x+9)+' 52 '+x+' 58 Z" fill="#e63946" stroke="'+INK+'" stroke-width="1.8" stroke-linejoin="round"/>';
+    else if(t===8)s+='<circle cx="'+x+'" cy="52" r="7.5" fill="'+INK+'"/><circle cx="'+(x+2.6)+'" cy="49.2" r="2.8" fill="#fff"/><circle cx="'+(x-2.4)+'" cy="54.6" r="1.4" fill="#fff"/>'+ // 🥺 teary (8 Dec)
+      '<path d="M'+(x-7)+' 57.5 Q'+x+' 62 '+(x+7)+' 57.5" fill="none" stroke="#7ec8ff" stroke-width="2.4" stroke-linecap="round"/>';
+    else s+=i?'<path d="M'+(x+5)+' 46.5 L'+(x-4)+' 52 L'+(x+5)+' 57.5" fill="none" stroke="'+ink+'" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>':
+      '<path d="M'+(x-5)+' 46.5 L'+(x+4)+' 52 L'+(x-5)+' 57.5" fill="none" stroke="'+ink+'" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  });return s}
+// mouths (8 Dec: fangs are mouth options, next to the mouth they go with)
+function mouthSVG(m,ink){var fang=function(y){return '<path d="M41.8 '+(y-1.4)+' L45.4 '+(y+10.5)+' L49 '+(y+.4)+' Z M51 '+(y+.4)+' L54.6 '+(y+10.5)+' L58.2 '+(y-1.4)+' Z" fill="#fff" stroke="'+INK+'" stroke-width="1.6" stroke-linejoin="round"/>'}; // 8 Dec: bigger (user: too small to notice)
+  var smile='<path d="M43 63 Q50 70 57 63" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>',
+      open='<path d="M43.5 62 Q50 73 56.5 62 Z" fill="#7a1f3d" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round"/>',
+      cat='<path d="M42 63 q4 4.5 8 0 q4 4.5 8 0" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+  switch(m){
+  case 1:return fang(64.8)+smile;
+  case 2:return open;
+  case 3:return '<path d="M42.5 61.5 Q50 76 57.5 61.5 Z" fill="#7a1f3d" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round"/><path d="M43.4 61.8 L46.4 71.5 L49.4 62.8 Z M50.6 62.8 L53.6 71.5 L56.6 61.8 Z" fill="#fff" stroke="'+INK+'" stroke-width="1.5" stroke-linejoin="round"/>';
+  case 4:return cat;
+  case 5:return fang(65)+cat;
+  case 6:return '<ellipse cx="50" cy="66" rx="3.6" ry="4.6" fill="#7a1f3d" stroke="'+ink+'" stroke-width="2"/>';
+  case 7:return '<path d="M48 66 q0 7 4 7 q4 0 4 -7 z" fill="#ff6b8b" stroke="'+ink+'" stroke-width="1.8"/><path d="M43 63 Q50 69 57 63" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+  case 8:return '<path d="M41 62 Q50 75 59 62 Z" fill="#fff" stroke="'+ink+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M41.5 63.5 H58.5 M47 63 V68.5 M53 63 V68.5" stroke="'+INK+'" stroke-width="1.2" opacity=".55"/>';
+  case 9:return '<path d="M44 66 Q51 68 57 62" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+  case 10:return '<path d="M43.5 67.5 Q47 66 50 62.5 Q53 66 56.5 67.5" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'; // :< pout
+  }return smile}
+function blushSVG(b,ink){switch(b){
+  case 1:return '';
+  case 2:return '<circle cx="24" cy="62" r="6.5" fill="#ff6f91" opacity=".55"/><circle cx="76" cy="62" r="6.5" fill="#ff6f91" opacity=".55"/>';
+  case 3:return [18,72].map(function(x){return '<path d="M'+x+' 66 l3 -6 M'+(x+4)+' 66 l3 -6 M'+(x+8)+' 66 l3 -6" stroke="#ff4d7d" stroke-width="2" stroke-linecap="round"/>'}).join('');
+  case 4:return [[21,60],[26,63],[22,65],[79,60],[74,63],[78,65]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.5" fill="#9c5a2e" opacity=".75"/>'}).join('');
+  case 5:return [24,76].map(function(x){return '<path d="M'+x+' 62 m0 0 q2 -0.2 1.8 1.8 q-0.4 3 -3.6 2.6 q-4 -0.8 -3.4 -4.8 q0.8 -5 6 -4.6 q5.6 0.8 5.2 6.4" fill="none" stroke="#ff4d7d" stroke-width="1.8" stroke-linecap="round"/>'}).join('');
+  case 6:return '<path d="M68 56.5 Q63.5 63.5 68 66.5 Q72.5 63.5 68 56.5 Z" fill="#7ec8ff" stroke="#2b2140" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="66.6" cy="63" rx="1" ry="1.6" fill="#fff" opacity=".8"/>'; // 💧 tear drop (8 Dec)
+  }return '<ellipse cx="24" cy="62" rx="6" ry="4" fill="#ff8fab" opacity=".75"/><ellipse cx="76" cy="62" rx="6" ry="4" fill="#ff8fab" opacity=".75"/>'}
 function mascotSVG(n,opt){
   opt=opt||{};
-  var L=mascotLook(n);if(opt.noAcc)L={col:L.col,eyes:L.eyes,mouth:L.mouth,acc:0};var c=L.col,d=shadeHex(c,-0.38),li=shadeHex(c,0.5),ink='#2b2140';
+  var L=mascotLook(n),A=opt.noAcc?'none':L.a,c=MASCOT_COLORS[L.c%MASCOT_COLORS.length],d=shadeHex(c,-0.38),li=shadeHex(c,0.5),bc=c;
+  if(lum(c)<0.3)d=shadeHex(c,0.35); // black / dark bodies: a lighter outline
+  var ink=lum(c)<0.3?'#f2ece2':INK; // …and light eyes / mouth so the face still shows
+  if(opt.ghost){bc=shadeHex(c,0.42);li=shadeHex(c,0.72);ink=INK}
+  var cols=accCols(A,A==='pompom'?shadeHex(c,-0.15):c),ac=cols[(L.k||0)%cols.length];if(opt.ghost&&!ACC_BASE[A]&&!L.k)ac=bc;
   var s='<svg class="mascot'+(opt.cls?' '+opt.cls:'')+'" viewBox="0 -8 100 120" xmlns="http://www.w3.org/2000/svg" aria-label="#'+n+'">';
   s+=opt.ghost?'<ellipse cx="50" cy="110" rx="20" ry="3.5" fill="rgba(0,0,0,.2)"/>':'<ellipse cx="50" cy="106" rx="30" ry="5" fill="rgba(0,0,0,.28)"/>';
-  // accessory behind (headphones band)
-  if(L.acc===5)s+='<path d="M13 52 Q13 6 50 6 Q87 6 87 52" fill="none" stroke="#3a3354" stroke-width="6" stroke-linecap="round"/>';
+  if(BEHIND[A])s+=accBehind(A,ac,d); // ears + the headphone band go behind the head
   if(opt.ghost){ // ghost: the same mochi (colour, face, accessory), no feet — the bottom half becomes a wavy ghost tail
-    c=shadeHex(c,0.42);li=shadeHex(L.col,0.72);
-    s+='<path d="M50 18C79 18 93 42 93 66V92Q87 84 80 92Q73 101 66 92Q58 84 50 92Q42 101 34 92Q27 84 20 92Q13 101 7 92V66C7 42 21 18 50 18Z" fill="'+c+'" fill-opacity=".92" stroke="'+d+'" stroke-width="3" stroke-opacity=".75"/>';
+    s+='<path d="M50 18C79 18 93 42 93 66V92Q87 84 80 92Q73 101 66 92Q58 84 50 92Q42 101 34 92Q27 84 20 92Q13 101 7 92V66C7 42 21 18 50 18Z" fill="'+bc+'" fill-opacity=".92" stroke="'+d+'" stroke-width="3" stroke-opacity=".75"/>';
   }else{
-  s+='<ellipse cx="34" cy="99" rx="11" ry="7" fill="'+d+'"/><ellipse cx="66" cy="99" rx="11" ry="7" fill="'+d+'"/>';
-  s+='<path d="M50 18C79 18 93 42 93 67C93 92 75 101 50 101C25 101 7 92 7 67C7 42 21 18 50 18Z" fill="'+c+'" stroke="'+d+'" stroke-width="3"/>';
+    s+='<ellipse cx="34" cy="99" rx="11" ry="7" fill="'+d+'"/><ellipse cx="66" cy="99" rx="11" ry="7" fill="'+d+'"/>';
+    s+='<path d="M50 18C79 18 93 42 93 67C93 92 75 101 50 101C25 101 7 92 7 67C7 42 21 18 50 18Z" fill="'+c+'" stroke="'+d+'" stroke-width="3"/>';
   }
   s+='<ellipse cx="31" cy="36" rx="10" ry="5.5" fill="#fff" opacity=".35" transform="rotate(-32 31 36)"/>';
   s+=opt.ghost?'<ellipse cx="50" cy="78" rx="21" ry="11" fill="'+li+'" opacity=".8"/>':'<ellipse cx="50" cy="82" rx="23" ry="15" fill="'+li+'"/>';
   if(opt.num!==false)s+='<text x="50" y="'+(opt.medal?97:n>=100?88:90)+'" text-anchor="middle" font-size="'+(opt.medal?(n>=100?12:16):n>=100?17:n>=10?22:24)+'" font-weight="800" font-family="Baloo 2,Arial Rounded MT Bold,Arial,sans-serif" fill="'+d+'">'+n+'</text>';
-  s+='<ellipse cx="24" cy="62" rx="6" ry="4" fill="#ff8fab" opacity=".75"/><ellipse cx="76" cy="62" rx="6" ry="4" fill="#ff8fab" opacity=".75"/>';
-  // eyes
-  [37,63].forEach(function(x){
-    if(L.eyes===0)s+='<circle cx="'+x+'" cy="52" r="6" fill="'+ink+'"/><circle cx="'+(x+2)+'" cy="50" r="2" fill="#fff"/>';
-    else if(L.eyes===1)s+='<path d="M'+(x-6)+' 54 Q'+x+' 45 '+(x+6)+' 54" fill="none" stroke="'+ink+'" stroke-width="3.6" stroke-linecap="round"/>';
-    else if(L.eyes===2)s+='<circle cx="'+x+'" cy="51" r="8.5" fill="#fff" stroke="'+ink+'" stroke-width="2"/><circle cx="'+(x+1)+'" cy="52" r="5" fill="'+ink+'"/><circle cx="'+(x+3)+'" cy="50" r="1.8" fill="#fff"/>';
-    else s+='<path d="M'+(x-6)+' 51 a6 6 0 0 0 12 0 z" fill="'+ink+'"/><path d="M'+(x-7)+' 50.5 h14" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
-  });
-  if(L.mouth===0)s+='<path d="M43 63 Q50 70 57 63" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
-  else if(L.mouth===1)s+='<path d="M43.5 62 Q50 73 56.5 62 Z" fill="#7a1f3d" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round"/>';
-  else s+='<path d="M42 63 q4 4.5 8 0 q4 4.5 8 0" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
-  // accessories on top
-  switch(L.acc){
-    case 1: s+='<path d="M50 19 V6" stroke="#2d6a4f" stroke-width="3"/><ellipse cx="42" cy="7" rx="8" ry="4.5" fill="#52b788" transform="rotate(-25 42 7)"/><ellipse cx="58" cy="5" rx="8" ry="4.5" fill="#74c69d" transform="rotate(25 58 5)"/>';break;
-    case 2: s+='<path d="M38 22 L52 -4 L64 21 Z" fill="#ffd166" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"/><path d="M42 15 L58 13 M46 7 L56 6" stroke="#ef476f" stroke-width="3"/><circle cx="52" cy="-4" r="4" fill="#ef476f"/>';break;
-    case 3: s+='<path d="M66 24 L56 15 L57 30 Z M66 24 L76 15 L75 30 Z" fill="#ff4d8d" stroke="#2b2140" stroke-width="1.5" stroke-linejoin="round"/><circle cx="66" cy="23" r="3.5" fill="#ff85b3" stroke="#2b2140" stroke-width="1.5"/>';break;
-    case 4: s+='<path d="M50 19 V3" stroke="#2b2140" stroke-width="2.5"/><circle cx="50" cy="1" r="5.5" fill="#ffd60a" stroke="#2b2140" stroke-width="2"/>';break;
-    case 5: s+='<rect x="4" y="42" width="12" height="20" rx="5" fill="#3a3354"/><rect x="84" y="42" width="12" height="20" rx="5" fill="#3a3354"/>';break;
-    case 6: s+='<path d="M34 22 L34 6 L42 14 L50 2 L58 14 L66 6 L66 22 Z" fill="#ffd60a" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.6" fill="#e63946"/>';break;
-    case 7: s+='<path d="M22 32 Q50 -2 78 32 Z" fill="'+shadeHex(c,-0.15)+'" stroke="#2b2140" stroke-width="2"/><rect x="20" y="27" width="60" height="8" rx="4" fill="#fff" stroke="#2b2140" stroke-width="2"/><circle cx="50" cy="8" r="6" fill="#fff" stroke="#2b2140" stroke-width="2"/>';break;
-    case 8: s+='<path d="M28 27 Q22 12 30 6 Q32 18 38 22 Z M72 27 Q78 12 70 6 Q68 18 62 22 Z" fill="#fff1d6" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"/>';break;
-  }
+  s+=eyesSVG(L.e,ink)+mouthSVG(L.m,ink)+blushSVG(L.b,ink);
+  s+=accFront(A,ac);
+  if(L.a2&&!opt.noAcc)s+=accFront(L.a2,accCols(L.a2,c)[0]);
   // a medal on a ribbon round the neck, under the mouth (opt.medal = 1 gold, 2 silver, 3 bronze); the number moves down a little
   if(opt.medal){var MC=[null,['#ffd60a','#b8860b'],['#e4eaf5','#7d879c'],['#e3a064','#8a4f1e']][opt.medal]||['#ffd60a','#b8860b'];
     s+='<path d="M32 67 L50 75 L68 67" stroke="#e63946" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M32 67 L50 75 L68 67" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".7"/>';
@@ -686,9 +796,9 @@ function mountQ(el,q,interactive,opt){
   // Every effect is the same strength at every level — higher levels only ADD effects.
   var letters=escHTML(q.word);
   var qbox=opt.noWord?'<div class="qbox hid">🙈 '+(q.img?'picture':'word')+' hidden on the big screen'+(q.img?'':' · '+(q.pre||q.post?'phrase':'word'))+'</div>':
-    q.img?'<div class="qbox"><div class="qfx">'+picHTML(q,0,null)+'</div><div class="qhint">What is this? · これは何？</div></div>':
+    q.img?'<div class="qbox"><div class="qfx">'+picHTML(q,0,null)+'</div></div>':
     '<div class="qbox"><div class="qfx"><div class="qspin"><span class="pre">'+escHTML(q.pre)+'</span><span class="tw" style="display:inline-block;margin:0 .3em">'+letters+'</span><span class="pre">'+escHTML(q.post)+'</span></div></div>'+
-    '<div class="qhint">'+(q.lang==='jp'?'Which English word? · 英語で何と言う？':'What does <b>this word</b> mean? · この単語の意味は？')+'</div></div>';
+    '</div>'; // (user 7 Dec PM) no "What does this word mean?" line — the game is clear without it
   var h=qbox;
   var lab=function(c){return pl?'<span class="cw" style="animation-delay:-'+(R()*0.5).toFixed(2)+'s">'+escHTML(c)+'</span>':escHTML(c)};
   var shk=pl>=2?' shk':'',lev=hl?' lev':'';
@@ -822,14 +932,15 @@ function curPal(){return myPal>=0?myPal:(st&&st.pal!=null?st.pal:0)}
 function syncPal(){var c=curPal();if(c!==_palOn){_palOn=c;applyPalette(c)}}
 function setMyPal(i){myPal=i;try{localStorage.setItem('ob_mypal',i)}catch(e){}syncPal();render()}
 function palPop(){return palOpen?'<div class="palpop"><div class="msg">🎨 Your colors · 自分の色</div>'+palSwatches(myPal,'setMyPal',true)+'</div>':''}
-var _rejoin=false,_bestPt=0;function hello(){if(joined)pub('hello',{did:did,name:myName,rejoin:_rejoin||undefined})}
+var _rejoin=false,_bestPt=0;function myLook(){try{var o=JSON.parse(localStorage.getItem('mm_look')||'null');return o&&o.name===myName?o.look:undefined}catch(e){}} // only for the same student (shared tablets) // 💾 my mochi, kept across refreshes (8 Dec)
+function hello(){if(joined)pub('hello',{did:did,name:myName,rejoin:_rejoin||undefined,look:myLook()})}
 function initBus(){
-  bus=makeBus('dev-'+did,function(){ready=true;if(joined)hello();render()},function(){ready=false;render()});
+  bus=makeBus('dev-'+did,function(){ready=true;if(joined)hello();else askState();render()},function(){ready=false;render()});
   if(!bus){render();return}
   // listen to the NEWEST big screen only (each stamps pt = when it opened; an old tab left on last game's ending is ignored)
   var pin=function(c){return {subscribe:function(n,fn){c.subscribe(n,function(m){var d=m.data;if(d&&d.pt!=null){if(d.pt<_bestPt)return;_bestPt=d.pt}fn(m)})}}};
   var main=pin(bus.ch(ABLY_CHANNEL,'SUBSCRIBE')),mine=pin(bus.ch(ABLY_CHANNEL+'-d-'+did,'SUBSCRIBE'));upCh=bus.ch(ABLY_CHANNEL+'-up','PUBLISH');
-  main.subscribe('state',function(m){st=m.data;syncPal();if(!joined)render();else{drawGProg();drawChal()}});
+  main.subscribe('state',function(m){var od=st?st.duo:null;st=m.data;readLooks(st.looks);syncPal();if(!joined||(me&&me.phase==='setup'&&od!==st.duo))render();else{drawGProg();drawChal()}}); // lobby rules follow the ⚔️ duel-mode switch
   mine.subscribe('you',function(m){if(m.data.did===did){joined=true;_rejoin=false;onYou(m.data)}});
   mine.subscribe('peek',function(m){if(m.data.did===did&&curQ&&m.data.qid===curQ.qid){peek=m.data;drawSpect()}});
   mine.subscribe('emote',function(m){if(m.data.did===did)emoToast(m.data.n,m.data.e)});
@@ -842,13 +953,21 @@ function initBus(){
   mine.subscribe('rejoin-fail',function(m){if(m.data.did!==did)return;_rejoin=false;joined=false;me=null;try{localStorage.removeItem('mm_me')}catch(e){}render()});
   mine.subscribe('kick',function(m){if(m.data.did===did){joined=false;me=null;try{localStorage.removeItem('mm_me')}catch(e){}render()}});
 }
-setInterval(function(){if(joined&&ready)pub('ping',{did:did,name:myName,rejoin:_rejoin||undefined,gameId:me&&me.gameId,ph:me?me.phase+(me.sub||''):''})},12000);
+// (user 7 Dec PM: some tablets asked for a typed name in class-list mode) the big screen only sends `state` when something changes,
+// so a tablet opened after the last change never got the class list. A tablet without a state now asks for one until it has it.
+function askState(){if(ready&&!st)pub('want',{did:did})}
+setInterval(askState,2500);
+setInterval(function(){if(joined&&ready)pub('ping',{did:did,name:myName,look:me&&me.phase==='setup'?myLook():undefined,rejoin:_rejoin||undefined,gameId:me&&me.gameId,ph:me?me.phase+(me.sub||''):''})},12000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)hello()});
 
-function myTurn(m){return m.phase==='q'&&((m.sub==='ghost')===!!m.ghost)} // ghosts answer in the ghost phase, the living in the living phase
+var LOOKS={};LOOK_HOOK=function(n){return (_draft&&me&&n===me.n&&_draft)||LOOKS[n]}; // 🎨 every student's edited mochi (from the big screen)
+function readLooks(s){if(s==null)return;var o={};String(s).split(',').forEach(function(x){var i=x.indexOf(':');if(i>0)o[+x.slice(0,i)]=x.slice(i+1)});LOOKS=o}
+function myTurn(m){return m.phase==='q'&&((m.sub==='ghost')===!!m.ghost)}
+function ghostPick(m){return m&&m.ghost&&m.phase==='q'&&m.sub==='ghost'&&!!(m.aim||m.watch)} // 👻 answered → choose now (one ghost phase, 8 Dec) // ghosts answer in the ghost phase, the living in the living phase
 function onYou(m){
-  var prev=me;me=m;_cAt=Date.now();if(m.cast&&m.cast.q&&!(prev&&prev.cast&&prev.cast.q&&prev.cast.q.qid===m.cast.q.qid))_castAt=Date.now();if(m.chal)_chalAt=Date.now();
+  var prev=me;me=m;_cAt=Date.now();if(m.look){if(!_dT)_draft=null;LOOKS[m.n]=m.look;try{localStorage.setItem('mm_look',JSON.stringify({name:m.nm,look:m.look}))}catch(e){}}if(m.cast&&m.cast.q&&!(prev&&prev.cast&&prev.cast.q&&prev.cast.q.qid===m.cast.q.qid))_castAt=Date.now();if(m.chal)_chalAt=Date.now();
   chalSfx(prev,m);if(!LOCALMODE)try{localStorage.setItem('mm_me',JSON.stringify({did:did,name:myName,t:Date.now(),done:m.phase==='end'}))}catch(e){}
+  if(ghostPick(m)){if(!ghostPick(prev)){aimStep=1;clearInterval(qTimerI);stopDrift();qPhase='done';sfxBoo()}render();return}
   if(myTurn(m)&&m.q&&(!curQ||curQ.qid!==m.q.qid)){ // my question: 3-2-1 then go
     curQ=m.q;qAns=null;peek=null;qLate=false;qPhase=m.answered?'done':'cd';cdUntil=Date.now()+3000;
     if(PREVIEW&&qPhase==='cd'){qPhase='go';qT0=performance.now();render();startQTimer();return}
@@ -906,7 +1025,7 @@ function render(){
   if(ph==='setup')h=lobbyHTML();
   else if(ph==='match')h=headerHTML()+matchHTML();
   else if(ph==='chal')h=headerHTML()+chalPhaseHTML();
-  else if(ph==='curse')h=headerHTML()+curseHTML();
+  else if(ph==='curse'||ghostPick(me))h=headerHTML()+curseHTML();
   else if(ph==='q')h=headerHTML()+qScreenHTML();
   else if(ph==='rev')h=headerHTML()+revHTML();
   else if(ph==='end')h=endHTML();
@@ -919,6 +1038,9 @@ function render(){
 function logo(sz){return '<div class="logo" style="font-size:'+sz+'"><span class="a">MOCHI</span> <span class="b">MAYHEM!</span></div>'}
 function joinHTML(){
   var R=st&&st.roster;
+  // no state from the big screen yet → wait for it (it may bring the class list) instead of showing the type-your-name box
+  if(!st&&!typeName)return '<div class="center">'+logo('clamp(44px,11vw,76px)')+'<div class="msg">'+(ready?'Waiting for the big screen… 大画面を待っています':'Connecting… 接続中')+'</div>'+
+    '<button class="lnk" onclick="typeName=true;render()">Type your name · 名前を入力</button></div>';
   if(R&&R.length&&!typeName){
     var here=R.filter(function(x){return !x.a}),ab=R.filter(function(x){return x.a});
     var btn=function(x){return '<button class="rn'+(x.t?' taken':'')+(x.a?' ab':'')+'"'+(x.t?' disabled':'')+' data-n="'+escHTML(x.l)+'" onclick="pickName(this.dataset.n)">'+escHTML(x.l)+(x.t?'<small>✓ joined</small>':'')+'</button>'};
@@ -935,14 +1057,15 @@ function pickName(v){myName=String(v||'');try{localStorage.setItem('ob_name',myN
 function doJoin(){var i=$('nameIn'),v=(i?i.value:myName)||'';v=Array.from(v.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim()).slice(0,12).join('');
   if(!v){nameErr='Type your name first. 名前を入れてね。';render();return}myName=v;try{localStorage.setItem('ob_name',v)}catch(e){}nameErr='';audio();joined=true;hello();render()}
 function rulesMini(){ // numbered, in the same order as the game loop / big-screen rules (user)
+  var duo=!!(st&&st.duo); // ⚔️ duel-only mode set on the big screen (user 7 Dec PM)
   var n=0,t=function(ic,cls,en,jp){n++;return '<div class="rtile '+cls+'"><u>'+n+'</u><i>'+ic+'</i><div><b>'+en+'</b><span class="jp">'+jp+'</span></div></div>'};
   return '<div class="rmini"><div class="rt">HOW TO PLAY · 遊び方</div><div class="rtiles">'+
     t('⚔️','','Same word, 1 v 1. <em>Answer right in time!</em>','同じ単語で対決。時間内に正解！')+
-    t('💔','red','Only you made it? <em>Your rival loses a ❤️</em>. Both ✓ / both ✗ = safe','自分だけ正解→相手の❤️が減る。両方正解・両方ミス→セーフ')+
+    (duo?t('💔','red','Only you made it? <em>Your rival loses a ❤️</em>. Both ✓ → <em>the faster one wins</em>. Both ✗ = safe','自分だけ正解→相手の❤️が減る。両方正解→速い方の勝ち。両方ミス→セーフ'):t('💔','red','Only you made it? <em>Your rival loses a ❤️</em>. Both ✓ / both ✗ = safe','自分だけ正解→相手の❤️が減る。両方正解・両方ミス→セーフ'))+
     t('👻','ghost','0 ❤️ = <em>ghost</em>. Ghosts answer the same word first','❤️が0でおばけに。おばけが先に同じ単語に答える')+
     t('🎯','ghost','Ghost right → <em>curse a player</em>. Wrong → <em>float over their answers</em> 👻. 3 right in a row = 🔥 ×2','正解→呪う相手を選ぶ。不正解→答えの上を漂う。3連続正解で呪い2倍')+
-    t('⚡','yel','Challenge a classmate → DUEL: both right? <em>Faster wins</em>','対戦を申し込める。対決は速い方の勝ち！')+
-    t('🏆','yel','4 or fewer left: <em>answer right in time = safe</em>. Miss = lose a ❤️','残り4人以下：時間内に正解ならセーフ、ミスで❤️が減る')+
+    (duo?t('⚔️','yel','<em>DUEL MODE</em>: every match is a duel. Challenge who you want — or get a random rival','対決モード：全試合が対決。相手を選べる（選ばなければランダム）'):t('⚡','yel','Challenge a classmate → DUEL: both right? <em>Faster wins</em>','対戦を申し込める。対決は速い方の勝ち！'))+
+    t('🏔️','yel','<em>THE FINALS</em> (4 or fewer left): answer right in time = safe. Miss = lose a ❤️','決勝戦（残り4人以下）：時間内に正解ならセーフ、ミスで❤️が減る')+
     t('👑','pink','<em>Last one standing wins!</em>','最後まで残った人の勝ち！')+
     '</div></div>';
 }
@@ -955,12 +1078,33 @@ function doRename(){var i=$('renIn'),v=(i?i.value:'')||'';v=Array.from(v.replace
   if(v===me.nm){editName=false;render();return}
   renameErr='';pub('rename',{did:did,name:v});_renameTo=v}
 var _renameTo=null;
+// 🎨 mochi editor (user 8 Dec): ◀ ▶ per part; the big screen applies it (skipping looks someone else already has) and answers with 'you'
+// 📉 (user 8 Dec, Ably saving) edits show on the tablet at once and go to the big screen 0.7 s after the student stops tapping (one message, not one per tap);
+// the big screen answers only this tablet, and sends everyone's mochi to all tablets with the next state (START at the latest)
+var _draft=null,_dT=null;
+function othersTaken(L){var k=lookStr(L);return Object.keys(LOOKS).some(function(n){return +n!==me.n&&lookStr(lookParse(LOOKS[n]))===k})}
+function curLook(){return lookParse(_draft||me.look)||mascotLook(me.n)}
+function setDraft(L){_draft=lookWire(L);render();clearTimeout(_dT);_dT=setTimeout(function(){_dT=null;pub('look',{did:did,set:_draft})},700)}
+function lookStep(k,dir){if(!me||me.phase!=='setup')return;var L=curLook();if(LOOK_KEYS.indexOf(k)<0)return;if(k==='k'&&L.a==='none')return;var N=LOOK_N[k];
+  var cur=k==='a'?ACC_ORDER.indexOf(L.a):L[k]||0;if(cur<0)cur=0;
+  for(var i=1;i<=N;i++){var v=((cur+dir*i)%N+N)%N;var C=Object.assign({},L);if(k==='a'){C.a=ACC_ORDER[v];C.a2=null}else C[k]=v;if(!othersTaken(C)){L=C;break}}
+  setDraft(L)}
+function lookRnd(){if(!me||me.phase!=='setup')return;var L,t=0;do{L={c:Math.floor(Math.random()*LOOK_N.c),e:Math.floor(Math.random()*LOOK_N.e),m:Math.floor(Math.random()*LOOK_N.m),b:Math.floor(Math.random()*LOOK_N.b),a:ACC_ORDER[Math.floor(Math.random()*ACC_ORDER.length)],k:Math.floor(Math.random()*ACC_K)}}while(othersTaken(L)&&t++<50);setDraft(L)}
+function editorHTML(){var L=curLook();
+  var row=function(k,lab,val){return '<div class="edr"><button class="eda" onclick="lookStep(\''+k+'\',-1)">◀</button><div class="edl"><small>'+lab+'</small><b>'+val+'</b></div><button class="eda" onclick="lookStep(\''+k+'\',1)">▶</button></div>'};
+  return '<div class="editor">'+
+    row('c','Colour · 色','<i class="sw" style="background:'+MASCOT_COLORS[L.c%MASCOT_COLORS.length]+'"></i>')+
+    row('e','Eyes · 目',EYE_NAMES[L.e]||'')+row('m','Face · 口',MOUTH_NAMES[L.m]||'')+row('b','Cheeks · ほっぺ',BLUSH_NAMES[L.b]||'')+
+    row('a','Accessory · アクセ',ACC_NAMES[L.a]||'')+
+    (L.a!=='none'?row('k','Accessory colour · アクセの色','<i class="sw" style="background:'+accCols(L.a,MASCOT_COLORS[L.c%MASCOT_COLORS.length])[(L.k||0)%ACC_K]+'"></i>'):'')+
+    '<button class="lnk swapb" onclick="lookRnd()">🎲 Random · ランダム</button></div>'}
 function lobbyHTML(){
   var nmBlock=editName?'<div class="namebox ren"><input id="renIn" maxlength="12" autocomplete="off" value="'+escHTML(me.nm)+'" onkeydown="if(event.key===\'Enter\')doRename();if(event.key===\'Escape\'){editName=false;render()}"></div>'+
       (renameErr?'<div class="msg err">'+renameErr+'</div>':'')+'<div class="renb"><button class="big sm2" onclick="doRename()">✓ Save · 保存</button><button class="lnk" onclick="editName=false;renameErr=\'\';render()">Cancel · キャンセル</button></div>'
     :'<div class="youare">'+escHTML(me.nm)+'</div>'+(ownName()?'<button class="lnk ren" onclick="startRename()">✏️ Edit name · 名前を直す</button>':'');
-  return '<div class="center top"><div class="lob"><div class="hero">'+mascotSVG(me.n,{num:false})+'</div><div><div class="msg">You are… あなたは…</div>'+nmBlock+
-    '<div class="msg">Wait for the teacher · 先生を待とう <span class="dot'+(ready?' on':'')+'"></span></div></div></div>'+
+  return '<div class="center top"><div class="lob"><div class="herow"><div class="hero">'+mascotSVG(me.n,{num:false})+'</div>'+
+    '</div><div><div class="msg">You are… あなたは…</div>'+nmBlock+
+    '<div class="msg">Wait for the teacher · 先生を待とう <span class="dot'+(ready?' on':'')+'"></span></div></div></div>'+editorHTML()+
     '<div class="mypal"><div class="msg">🎨 Pick your colors · 色をえらぼう</div>'+palSwatches(myPal,'setMyPal',true)+'</div>'+rulesMini()+'</div>';
 }
 function headerHTML(){return '<div class="hdr" id="hdr">'+headerInner()+'</div>'}
@@ -1057,7 +1201,7 @@ function curseHTML(){
   if(!me.ghost)return s+'<div class="big-t gh">🎯 CURSE TIME</div>'+ctimerHTML()+'<div class="msg">The ghosts are choosing who to curse… おばけが呪う相手を選んでいる…</div>'+gProgHTML()+hauntedHTML(me.aimedBy,true,'aim')+chalHTML()+emoBar()+'</div>';
   var g=me.gres||{},ans='<div class="answer"><div class="aw">'+escHTML(g.head||'')+' = <b>'+escHTML(g.ans||'')+'</b></div>'+(g.ok?'':'<div class="msg">'+(g.mine?'✗ You picked '+escHTML(g.mine):'— no answer · 未回答')+'</div>')+'</div>'+
     (g.ok&&g.hotN?(g.gs>=g.hotN?'<div class="hotb">🔥 ON FIRE! '+g.gs+' in a row — your curse counts ×2 · '+g.gs+'連続正解！呪いが2倍</div>':'<div class="msg">🔥 '+g.gs+' in a row · あと'+(g.hotN-g.gs)+'回で呪い2倍！</div>'):'');
-  if(g.ok&&me.aim)return s+'<div class="big-t gh">✓ RIGHT! 🎯 CURSE TIME</div>'+ctimerHTML()+ans+'<div class="msg">Choose who to curse — and how! 呪う相手と呪いを選ぼう</div>'+aimHTML()+'</div>';
+  if(g.ok&&me.aim)return s+'<div class="big-t gh">✓ RIGHT! 🎯 CURSE!</div>'+ctimerHTML()+ans+'<div class="msg">Choose who to curse — and how! 呪う相手と呪いを選ぼう</div>'+aimHTML()+'</div>';
   s+='<div class="big-t">'+(g.ok?'👀':'✗ Not this time · 残念…')+'</div>'+ctimerHTML()+ans;
   return s+watchPickHTML()+'</div>';
 }
@@ -1099,18 +1243,18 @@ function chooseType(k){audio();sfxBoo();if(k==='rnd'){me.aim.type=null;me.aim.rt
 
 // ── question phase ──
 function gProgHTML(){return '<div class="gprog" id="gprog">'+gProgTxt()+'</div>'}
-function gProgTxt(){var s=st&&(st.sub==='ghost'||st.phase==='curse')?st:null;return s?(s.phase==='curse'?'🎯 '+s.gDone+' / '+s.gN+' ghosts have chosen · '+s.gDone+'/'+s.gN+'人が選んだ':'👻 '+s.gDone+' / '+s.gN+' ghosts answered · '+s.gDone+'/'+s.gN+'人が回答'):'👻 …'}
+function gProgTxt(){var s=st&&(st.sub==='ghost'||st.phase==='curse')?st:null;return s?(s.phase==='curse'?'🎯 '+s.gDone+' / '+s.gN+' ghosts have chosen · '+s.gDone+'/'+s.gN+'人が選んだ':'👻 '+s.gDone+' / '+s.gN+' ghosts answered · 🎯 '+(s.gPick||0)+' chose · '+s.gDone+'/'+s.gN+'人が回答'):'👻 …'}
 function drawGProg(){var e=$('gprog');if(e)e.textContent=gProgTxt()}
 function qScreenHTML(){
   var mine=myTurn(me);
   // the living while the ghosts answer: suspense + emotes
   if(!mine&&!me.ghost&&me.sub==='ghost')
-    return '<div class="center top"><div class="big-t gh">👻 GHOST PHASE</div><div class="msg">The ghosts are answering their word… 今おばけが答えている…<br>Then they choose who to curse! そのあと呪う相手を選ぶ</div>'+gProgHTML()+chalHTML()+emoBar()+'</div>';
+    return '<div class="center top"><div class="big-t gh">👻 GHOST PHASE</div><div class="msg">The ghosts are answering and choosing who to curse… おばけが答えて、呪う相手を選んでいる…</div>'+ctimerHTML()+gProgHTML()+hauntedHTML(me.aimedBy,true,'aim')+chalHTML()+emoBar()+'</div>';
   if(me.ghost&&me.sub==='living')return watchHTML();
-  if(qPhase==='cd')return '<div class="center">'+(me.ghost?'<div class="big-t gh">👻 GHOST PHASE</div><div class="msg">Get it right in ⏱ '+me.gs+' s → you choose who to curse!<br>'+me.gs+'秒以内に正解→呪う相手を選べる！</div>':
+  if(qPhase==='cd')return '<div class="center">'+(me.ghost?'<div class="big-t gh">👻 GHOST PHASE</div><div class="msg">⏱ '+me.gs+' s to answer AND choose who to curse — be fast!<br>'+me.gs+'秒で回答＋呪う相手を選ぶ。速いほど有利！</div>':
       '<div class="big-t">⚔️ YOUR TURN!</div><div class="jp">あなたの番！</div>'+(me.vs&&me.vs.length?'<div class="mini-vs">'+(me.fin?'🏔️ with ':'VS ')+me.vs.map(function(o){return escHTML(o.nm)}).join(' & ')+'</div>':'')+hauntedHTML(me.hauntedBy,true,'armed')+(me.fizzled?'<div class="msg">💨 '+me.fizzled+' curse'+(me.fizzled>1?'s':'')+' fizzled (wrong answer)! 呪い失敗</div>':''))+'<div class="cdn" id="cdn">3</div></div>';
   if(qPhase==='go')return '<div class="tline"><div class="tbar'+(me.ghost?' g':'')+'" id="tbar"></div><span id="tnum"></span></div>'+
-    (me.ghost?'<div class="gline">👻 Right → you choose who to curse! · 正解で呪いを選べる</div>':hauntedHTML(me.hauntedBy,false,'armed'))+
+    (me.ghost?'':hauntedHTML(me.hauntedBy,false,'armed'))+ /* (user 7 Dec PM) no instruction line while answering */
     '<div id="qwrap" class="qwrap"><div id="qmount" class="qmount"></div></div>';
   if(qLate)return '<div class="center top"><div class="lockd late">⏳ Time\'s up! 時間切れ</div><div class="msg">Next: choose who to watch 👀 · 次は観戦する相手を選ぼう</div></div>';
   return '<div class="center top"><div class="lockd">✓ Locked in! 回答しました</div><div class="msg">'+(me.ghost?'Right → you\'ll choose who to curse next! 正解なら次に呪う相手を選べる':'Results when the teacher reveals · 先生の発表を待とう')+'</div></div>';
