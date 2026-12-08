@@ -1079,12 +1079,12 @@ function doRename(){var i=$('renIn'),v=(i?i.value:'')||'';v=Array.from(v.replace
   renameErr='';pub('rename',{did:did,name:v});_renameTo=v}
 var _renameTo=null;
 // 🎨 mochi editor (user 8 Dec): ◀ ▶ per part; the big screen applies it (skipping looks someone else already has) and answers with 'you'
-// 📉 (user 8 Dec, Ably saving) edits show on the tablet at once and go to the big screen 0.7 s after the student stops tapping (one message, not one per tap);
+// 📉 (user 8 Dec, Ably saving) edits show on the tablet at once and go to the big screen 1 s after the student stops tapping (one message, not one per tap);
 // the big screen answers only this tablet, and sends everyone's mochi to all tablets with the next state (START at the latest)
 var _draft=null,_dT=null;
 function othersTaken(L){var k=lookStr(L);return Object.keys(LOOKS).some(function(n){return +n!==me.n&&lookStr(lookParse(LOOKS[n]))===k})}
 function curLook(){return lookParse(_draft||me.look)||mascotLook(me.n)}
-function setDraft(L){_draft=lookWire(L);render();clearTimeout(_dT);_dT=setTimeout(function(){_dT=null;pub('look',{did:did,set:_draft})},700)}
+function setDraft(L){_draft=lookWire(L);render();clearTimeout(_dT);_dT=setTimeout(function(){_dT=null;pub('look',{did:did,set:_draft})},2000)} // 2 s after the last tap (user 8 Dec 11:12)
 function lookStep(k,dir){if(!me||me.phase!=='setup')return;var L=curLook();if(LOOK_KEYS.indexOf(k)<0)return;if(k==='k'&&L.a==='none')return;var N=LOOK_N[k];
   var cur=k==='a'?ACC_ORDER.indexOf(L.a):L[k]||0;if(cur<0)cur=0;
   for(var i=1;i<=N;i++){var v=((cur+dir*i)%N+N)%N;var C=Object.assign({},L);if(k==='a'){C.a=ACC_ORDER[v];C.a2=null}else C[k]=v;if(!othersTaken(C)){L=C;break}}
