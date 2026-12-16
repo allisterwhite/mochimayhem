@@ -794,7 +794,7 @@ function victoryPose(n){var L=mascotLook(n);return L&&L.v?L.v:0}
 
 // 🏷️ VERSION (user 9 Dec): MAJOR = a big redesign · MINOR = a round of changes after a class / a big feature · PATCH = small fixes.
 // Bump this with every update + the dev notes timeline row. The big screen sends it in every state; a tablet on a different version says so.
-var MM_VERSION='2.14.0';
+var MM_VERSION='2.14.1';
 // 🔵 人魂 spirit flames grow with the ghost streak (user 9 Dec): 3 in a row = 1 wisp, 4 = 2, 5 = 3, 6+ = 3 wisps turned 🟣 purple (MAX).
 // The curse is ×2 at every flame level (unchanged). Level 0 = no flames.
 function flameLv(gs){gs=gs||0;return gs<1?0:Math.min(gs,5)} // (user 9 Dec 18:39) 1 right = blue glow · 2 = 1st flame · 3 = 2 · 4 = 3 · 5+ = purple

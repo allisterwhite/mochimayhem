@@ -286,6 +286,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
 .cl-av{position:absolute;inset:12%;z-index:1;animation:bob .5s ease-in-out infinite alternate}
 .cl-av svg,.cl-gh svg{width:100%;height:100%;display:block}
 .cl-av.f svg{transform:scaleX(-1)}
+.wban i.wmax{color:#ff5a6e;text-shadow:0 0 12px rgba(255,40,80,.7)}
 .clsch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.clsch .chip{background:rgba(0,229,255,.12);border:1px solid var(--blue,#00e5ff);padding:3px 10px;font-weight:700}.clsch .chip b{margin-left:8px;cursor:pointer;opacity:.7}.clsch select{max-width:220px}
 .apbtn{background:none;border:0;color:var(--dim,#9a93b8);opacity:.35;font-size:13px;padding:2px 6px;margin-left:8px;cursor:pointer;vertical-align:middle;font-family:inherit}
 .apbtn:hover,.apbtn.on{opacity:.85}.apbtn.on{outline:1px dashed currentColor}.apbtn sup{font-size:9px;margin-left:1px}
@@ -677,13 +678,13 @@ html body.vliving .duels>.duel.finals{flex:0 0 auto}.duel.finals .seat{flex:0 0 
 .hb .tri3{font-family:var(--disp);font-style:italic;font-weight:900;color:#fff;background:#ff2850;padding:0 6px;border-radius:4px;text-shadow:1px 1px 0 #000}
 @keyframes tripulse{from{box-shadow:0 0 0 2px #ff2850,0 0 10px #ff2850}to{box-shadow:0 0 0 3px #ff2850,0 0 30px #ff2850}}
 /* ☠️ (v2.14.0, user) MAX curse ×3 turns the aura / SUPER MOCHI / SUPER MOCHI 2 itself RED (the gold aura over the red glow read as orange) */
-.seat:has(.hb.tri) .bfx.fire svg.f1 path{fill:url(#bfgRED)}
-.seat:has(.hb.tri) .bfx.fire svg.f2 path{fill:#ffd6d6}
-.seat:has(.hb.tri) .bfx em{background:radial-gradient(ellipse at 50% 62%,rgba(255,30,60,.8) 0,rgba(220,10,40,.4) 42%,transparent 70%)}
-.seat:has(.hb.tri) .bfx.fire b{background:#ffb3c0;box-shadow:0 0 6px #ff1e46}
-.seat:has(.hb.tri) .bfx .zap polyline.zg{stroke:#ff2850}
-.seat:has(.hb.tri) .bfx.aura{filter:none;background:radial-gradient(circle,rgba(255,215,215,1) 0,rgba(255,70,90,.9) 34%,rgba(255,40,70,.5) 50%,rgba(255,30,60,.15) 62%,transparent 72%)}
-.seat:has(.hb.tri) .bfx.aura b{background:#ffe0e4;box-shadow:0 0 6px #ff2850,0 0 2px #fff}
+.seat:has(.hb.tri) .bfx.fire svg.f1 path,.maxc .bfx.fire svg.f1 path{fill:url(#bfgRED)}
+.seat:has(.hb.tri) .bfx.fire svg.f2 path,.maxc .bfx.fire svg.f2 path{fill:#ffd6d6}
+.seat:has(.hb.tri) .bfx.fire em,.maxc .bfx.fire em{background:radial-gradient(ellipse at 50% 62%,rgba(255,30,60,.8) 0,rgba(220,10,40,.4) 42%,transparent 70%)}
+.seat:has(.hb.tri) .bfx.fire b,.maxc .bfx.fire b{background:#ffb3c0;box-shadow:0 0 6px #ff1e46}
+.seat:has(.hb.tri) .bfx .zap polyline.zg,.maxc .bfx .zap polyline.zg{stroke:#ff2850}
+.seat:has(.hb.tri) .bfx.aura,.maxc .bfx.aura{filter:none;background:radial-gradient(circle,rgba(255,215,215,1) 0,rgba(255,70,90,.9) 34%,rgba(255,40,70,.5) 50%,rgba(255,30,60,.15) 62%,transparent 72%)}
+.seat:has(.hb.tri) .bfx.aura b,.maxc .bfx.aura b{background:#ffe0e4;box-shadow:0 0 6px #ff2850,0 0 2px #fff}
 .seat:has(.hb.tri) .av::after{content:'';position:absolute;inset:-14%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,40,80,.6) 0,rgba(255,40,80,.25) 45%,transparent 70%)}
 /* answers graph: two colours that match the legend (living pink · ghosts cyan); wrong rows faded, the right one marked ✓ (7 Dec) */
 .bf.l,.br.ok .bf.l{background:var(--pink)}.bf.g,.br.ok .bf.g{background:#3fd8ff}
@@ -1205,7 +1206,7 @@ function victoryPose(n){var L=mascotLook(n);return L&&L.v?L.v:0}
 
 // 🏷️ VERSION (user 9 Dec): MAJOR = a big redesign · MINOR = a round of changes after a class / a big feature · PATCH = small fixes.
 // Bump this with every update + the dev notes timeline row. The big screen sends it in every state; a tablet on a different version says so.
-var MM_VERSION='2.14.0';
+var MM_VERSION='2.14.1';
 // 🔵 人魂 spirit flames grow with the ghost streak (user 9 Dec): 3 in a row = 1 wisp, 4 = 2, 5 = 3, 6+ = 3 wisps turned 🟣 purple (MAX).
 // The curse is ×2 at every flame level (unchanged). Level 0 = no flames.
 function flameLv(gs){gs=gs||0;return gs<1?0:Math.min(gs,5)} // (user 9 Dec 18:39) 1 right = blue glow · 2 = 1st flame · 3 = 2 · 4 = 3 · 5+ = purple
@@ -2036,6 +2037,7 @@ function distractors(w,n,decoys){
 var HAUNT_MAX=CURSE_CAP; // CURSE_CAP (shared.js) = curse energy for MAX = the most of one curse per player — scales with the class (user 8 Dec)
 function setCap(){CURSE_CAP=HAUNT_MAX=capFor(plist().length)}
 function buffKey(p){return p&&!p.ghost&&p.buff?p.buff+(p.buff==='fire'&&(p.bt||1)>1?'2':''):null} // 'aura' · 'fire' (SUPER MOCHI) · 'fire2' (SUPER MOCHI 2)
+function maxCursed(did){var hs=active[did]||[];if(!hs.length)return false;var e={};hs.forEach(function(h){e[h.type]=(e[h.type]||0)+gW(players[h.from])});return HAUNT_ORDER.every(function(k){return (e[k]||0)>=CURSE_CAP})}
 var HOT_N=3;function isHot(g){return !!(g&&(g.gs||0)>=HOT_N)}function gW(g){return isHot(g)?2:1} // 🔥 a hot ghost's curse = 2 energy
 function hpow(n){return lvOf(n)/3}
 // ✅ FIXED ANSWER CHOICES (user 5 Dec, like Dungeon Quest / Stock Up): every word has 3 set wrong answers (`wr`, shown + editable
@@ -2187,7 +2189,7 @@ function startGame(){_finShown=false;prefetchPics();
   if(quizPool().length<5){alert('Word range is too small');return}
   coWin=false;finalQ=null;setCap(); // curse levels fixed for the whole game from the class size at START (user 8 Dec)
   audio();gameId=Date.now().toString(36);round=0;allStreak=0;finMiss=0;coStreak=0;T=settings.t0;feed=[];usedWords={};wordLog={};roundLog=[];aim={};armed={};lastFoe={};lastRes=null;chalReset();
-  plist().forEach(function(p){p.hearts=settings.hearts;p.ghost=false;p.out=0;p.late=false;p.missed=[];p.gs=0;p._orbs=0;p.buff=null;p.bt=0;p.st={right:0,asked:0,boo:0,ko:0,wins:0,armed:0,cur:0,odds:0,gr:{},fast:0,gok:0,hot:0}}); // (9 Dec) cur = curse energy taken · odds = wins / finals survivals while cursed · gr = curses cast per target · fast = best right time · gok / hot = ghost words right / best streak
+  plist().forEach(function(p){p.hearts=settings.hearts;p.ghost=false;p.out=0;p.late=false;p.missed=[];p.gs=0;p._orbs=0;p._maxc=false;p.buff=null;p.bt=0;p.st={right:0,asked:0,boo:0,ko:0,wins:0,armed:0,cur:0,odds:0,gr:{},fast:0,gok:0,hot:0}}); // (9 Dec) cur = curse energy taken · odds = wins / finals survivals while cursed · gr = curses cast per target · fast = best right time · gok / hot = ghost words right / best streak
   // round 1: straight to the shuffle (no duels until there are ghosts — user: makes them feel special)
   prepRound();saveGame();startMatch();
 }
@@ -2390,7 +2392,7 @@ function reveal(){
   if(phase!=='q')return;if(sub==='ghost')return endGhostQ();clearTimeout(qTimer);
   var lim=T*1000+150,glim=settings.gs*1000+150,res={hits:[],kos:[],slain:[],T:T,boos:[]},alive0=living();
   plist().forEach(function(p){p._ok=p._in=p._late=false;p._none=true});
-  alive0.forEach(function(p){var a=answers[p.did];p._h0=p.hearts;p._b0=buffKey(p);p._ok=!!(a&&a.ok);p._in=!!(a&&a.ok&&a.t<=lim);p._late=!!(a&&a.ok&&!p._in);p._none=!a;
+  alive0.forEach(function(p){var a=answers[p.did];p._h0=p.hearts;p._maxc=maxCursed(p.did); /* ☠️ (v2.14.1) at MAX curse ×3 on this question — a champion who wins like that shows it on the victory screen */p._b0=buffKey(p);p._ok=!!(a&&a.ok);p._in=!!(a&&a.ok&&a.t<=lim);p._late=!!(a&&a.ok&&!p._in);p._none=!a;
     p.st.asked++;if(p._ok)p.st.right++;else addMissed(p,word)});
   var lg=wordLog[word.key]=wordLog[word.key]||{w:word,asked:0,miss:0};lg.asked+=alive0.length;lg.miss+=alive0.filter(function(p){return !p._ok}).length;
   // (9 Dec) curse energy on each living player this round (😱 Most Cursed award, 🔥 fire) + the best right-in-time answer (⚡ award)
@@ -3155,9 +3157,9 @@ function endHTML(){
   if(coWin)return coEndHTML();
   var S=standings(),w=S[0],perfect=w&&settings.hearts>1&&w.hearts>=settings.hearts, /* (user 21:30) a real PERFECT only — never in 1-heart mode */G=plist().filter(function(p){return p!==w});
   var s='<div class="endv solo sky-night"><div class="stage mtn" id="stage"><div class="fin-stars"></div>'+sunHTML(mascotColor(w.n))+mtnSVG({peak:true,id:'em'})+
-    '<div class="champ pose-'+victoryPose(w.n)+'">'+buffAv('cav',champForm(w),mascotSVG(w.n,{medal:1,num:false}))+'</div>'+
+    '<div class="champ pose-'+victoryPose(w.n)+(w._maxc&&champForm(w)!=='god'?' maxc':'')+'">'+buffAv('cav',champForm(w),mascotSVG(w.n,{medal:1,num:false}))+'</div>'+
     G.map(function(p,i){var pl=placeOf(p),fin=pl<=FINAL_N;return '<div class="og'+(fin?' fin':'')+'" data-i="'+i+'">'+(fin?'<em>'+pl+'</em>':'')+''+pAv('ogi',p)+'<span>'+escHTML(p.name)+'</span></div>'}).join('')+
-    '<div class="wban"><b>WINNER</b><span>'+escHTML(w.name)+'</span>'+(perfect?'<i>PERFECT! · ノーダメージ</i>':'')+'</div>'+ /* no '❤️ left' line — the space goes to the champion */
+    '<div class="wban"><b>WINNER</b><span>'+escHTML(w.name)+'</span>'+(perfect?'<i>PERFECT! · ノーダメージ</i>':'')+(w._maxc&&champForm(w)!=='god'?'<i class="wmax">☠️ WON AT MAX CURSE · 呪い全開で優勝</i>':'')+'</div>'+ /* no '❤️ left' line — the space goes to the champion */
     '</div>'; // no placement banners at the bottom — the finalists' ghosts carry their place (user 5 Dec)
   s+='</div>';
   setTimeout(startOrbit,30);
@@ -3173,7 +3175,7 @@ function coEndHTML(){
       RBc.map(function(c,i){return arc(72-i*5,c,5,.85,.3)}).join('')+RBc.slice().reverse().map(function(c,i){return arc(99-i*3,c,3,.55,1.4)}).join(''):
       RBc.map(function(c,i){return arc(90-i*6.5,c,6.5,.85,.3)}).join(''))+'</svg>';
   var s='<div class="endv solo co day'+(_coDay?' dbl':'')+'"><div class="stage mtn" id="stage"><div class="fin-stars"></div>'+rb+mtnSVG({peak:true,id:'em'})+
-    '<div class="champ co n'+W.length+'">'+W.map(function(p,i){return '<div class="cowin pose-'+victoryPose(p.n)+'" style="animation-delay:-'+(i*.27).toFixed(2)+'s">'+buffAv('cav',buffKey(p),mascotSVG(p.n,{medal:1,num:false}))+'<span>'+escHTML(p.name)+'</span></div>'}).join('')+'</div>'+
+    '<div class="champ co n'+W.length+'">'+W.map(function(p,i){return '<div class="cowin pose-'+victoryPose(p.n)+(p._maxc?' maxc':'')+'" style="animation-delay:-'+(i*.27).toFixed(2)+'s">'+buffAv('cav',buffKey(p),mascotSVG(p.n,{medal:1,num:false}))+'<span>'+escHTML(p.name)+'</span></div>'}).join('')+'</div>'+
     G.map(function(p,i){return '<div class="og" data-i="'+i+'">'+pAv('ogi',p)+'<span>'+escHTML(p.name)+'</span></div>'}).join('')+
     '<div class="wban co"><b>🤝 DEADLOCK!</b><span>全員優勝！</span></div>'+
     '</div></div>';
@@ -3275,7 +3277,7 @@ function playCinematic(w,foes,done,opt){opt=opt||{};_champK=null;_coDay=false;
   var ov=document.createElement('div');ov.id='cine';ov.className='cine mtn fb';
   ov.innerHTML='<div class="fin-stars"></div>'+mtnSVG({ridge:true,id:'cm'})+'<div class="cl-lines"></div><div class="cl-bar top"></div><div class="cl-bar bot"></div>'+
     '<div class="cl-tag">FINAL BLOW · とどめの一撃</div>'+
-    all.map(function(p,i){var k=b0(p);return '<div class="fb-f" data-i="'+i+'" style="width:'+S+'px;height:'+S+'px;transform:translate('+(X[i]-S/2).toFixed(0)+'px,'+top.toFixed(0)+'px)">'+
+    all.map(function(p,i){var k=b0(p);return '<div class="fb-f'+(p._maxc?' maxc':'')+'" data-i="'+i+'" style="width:'+S+'px;height:'+S+'px;transform:translate('+(X[i]-S/2).toFixed(0)+'px,'+top.toFixed(0)+'px)">'+
       '<div class="cl-av'+(k?' buff-'+k.replace(/\d/g,''):'')+'">'+(k?buffFX(k):'')+mascotSVG(p.n,{num:false})+'</div><div class="cl-nm">'+escHTML(p.name)+'</div></div>'}).join('')+
     all.map(function(p,i){return co||p===w?'':'<div class="fb-g" data-i="'+i+'" style="width:'+Math.round(S*.75)+'px;height:'+Math.round(S*.75)+'px"><div class="fb-gi'+gglowCls(flameLv(p.gs))+'">'+ghostSVG(p.n)+'</div><span>'+escHTML(p.name)+'</span></div>'}).join('')+
     (co?'':'<div class="cl-ko'+(foes.length>1?' multi':'')+'">'+(foes.length===2?'DOUBLE K.O.!':foes.length===3?'TRIPLE K.O.!':'K.O.!')+'</div>')+'<div class="cl-flash"></div>';
@@ -3840,6 +3842,7 @@ function devFBHTML(){var c=devFB,ch=function(on,f,l,t){return '<button class="fb
   if(!c.co)s+='<div class="fbr"><span class="fbl">Fake-out</span>'+ch(c.fake==='rnd','devFBSet(\'fake\',\'rnd\')','🎲 random','the game\'s own chance (~40 %): the loser powers up too / instead, and still loses')+ch(c.fake==='on','devFBSet(\'fake\',\'on\')','🎭 always')+ch(c.fake==='off','devFBSet(\'fake\',\'off\')','never')+'</div>';
   if(c.co)s+='<div class="fbr"><span class="fbl">Perfect game</span>'+ch((c.perf||'on')==='on','devFBSet(\'perf\',\'on\')','✨ yes → 🌈 GOD CLASH','every finalist got every question right')+ch(c.perf==='off','devFBSet(\'perf\',\'off\')','no')+ch(c.perf==='real','devFBSet(\'perf\',\'real\')','real stats')+'</div>'; // (v2.10.5)
   if(!c.co)s+='<div class="fbr"><span class="fbl">Perfect game</span>'+ch(c.wperf==='on','devFBSet(\'wperf\',\'on\')','✨ winner → GOD','the winner got every question right → always SUPER MOCHI GOD')+ch((c.wperf||'off')==='off','devFBSet(\'wperf\',\'off\')','no')+ch(c.wperf==='real','devFBSet(\'wperf\',\'real\')','real stats')+'</div>'; // (v2.10.6)
+  s+='<div class="fbr"><span class="fbl">☠️ MAX curse</span>'+ch(!c.maxc,'devFBSet(\'maxc\',\'\')','none')+(c.co?'':ch(c.maxc==='w','devFBSet(\'maxc\',\'w\')','winner','the winner fights (and wins) at MAX curse ×3 → red aura / flames, shown on the victory screen'))+ch(c.maxc==='all','devFBSet(\'maxc\',\'all\')','everyone','every finalist at MAX curse ×3 (SUPER MOCHI GOD stays GOD)')+'</div>'; // (v2.14.1)
   if(!c.co)s+='<div class="fbr"><span class="fbl">Finisher</span>'+[['rnd','🎲'],['iai','🗡 iai'],['vanish','💨 vanish'],['dash','dash'],['dive','dive'],['over','over']].map(function(x){return ch((c.fin||'rnd')===x[0],'devFBSet(\'fin\',\''+x[0]+'\')',x[1],x[0]==='rnd'?'the game\'s own pick':x[0]==='vanish'?'normally only when the winner outranks the foe':'')}).join('')+'</div>'; // (v2.10.4) the final blow's finishing move
   if(!c.co)s+='<div class="fbr"><span class="fbl">Winner</span>'+ch(c.w<0,'devFBSet(\'w\','+(c.w<0?0:-1)+')','🎲 random','a random finalist wins — not shown anywhere until the fight')+ch(c.up,'devFBSet(\'up\',true)','⬆ earned power-up','made the most-cursed finalist → levels up before the blow (SM2 + an SM2 foe → GOD)')+ch(!c.up,'devFBSet(\'up\',false)','no power-up')+'</div>';
   s+='<div class="fbr"><span class="fbl">Ghosts</span>'+[0,3,8,20].map(function(n){return ch(c.gn===n,'devFBSet(\'gn\','+n+')',n)}).join('')+'</div>'+
@@ -3859,6 +3862,7 @@ function devFBPlay(){DEV_FAKE=devFB.fake||'rnd';DEV_FIN=devFB.fin||'rnd';DEV_PER
     var tg=c.up?L[c.w]:L.filter(function(p,i){return i!==c.w})[0];if(G.length)devHaunt(tg,G.slice(0,Math.min(3,G.length)),['mob','float','warp'])}
   G.forEach(function(g,i){var q=buildQFor(word,{},[]);gAns[g.did]=i%5===4?null:q.choices[i%3?q.correct:(q.correct+1+i)%q.choices.length]});
   reveal();devStat&&devStat();
+  L.forEach(function(p,i){p._maxc=c.maxc==='all'||(c.maxc==='w'&&!c.co&&i===c.w)}); // ☠️ (v2.14.1) dev: fight at MAX curse ×3
   if(c.skip&&!c.co){clearTimeout(_finT);endGame();setTimeout(function(){skipCinematic();setTimeout(function(){if(phase==='end'&&endStep==='win')next()},900)},300)}}
 function devGhostLadder(){devBuffs();ghosts().forEach(function(g,i){g.gs=i%6;g.st.hot=g.gs});renderAll();broadcast();sendAll();slam('👻 0 · ✨ · 🔵 · 🔵🔵 · 🔵🔵🔵 · 🟣','spirit flames: 0–5 right in a row','long')}
 var devO={fast:false,auto:false},_devAT={};
