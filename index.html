@@ -124,7 +124,9 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 .tbtn{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:4px}.tbtn.on{border-color:var(--ghost);background:var(--panel2)}
 .tbtn .av{width:46px;height:52px;margin:0 auto}.tbtn b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbtn small{color:var(--ghost)}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.hgrid.three{grid-template-columns:repeat(3,1fr)}.hgrid.three .hbtn.rndc{grid-column:1/-1;padding:6px}.hgrid.three .hbtn.rndc span{display:inline;font-size:26px;margin-right:6px}.hgrid.three .hbtn.rndc small{display:inline;margin-left:8px}.hgrid.three .hbtn{text-align:center;padding:10px 6px}.hgrid.three .hbtn span{display:block;font-size:44px;margin:0}.hgrid.three .hbtn b{font-size:22px}.hgrid.three .hbtn small{font-size:12px;margin-top:4px}
+.hgrid.three{grid-template-columns:repeat(3,1fr)}.hgrid.three .hbtn.rndc{grid-column:1/-1;padding:6px}
+.hbtn.peekb{grid-column:1/-1;padding:16px 10px}.hbtn.peekb span{font-size:44px;display:block}.hbtn.peekb small{display:block;margin-top:4px;opacity:.8} /* 👻 (v2.14.0) float instead of cursing */
+.aerr.soft{border-color:#9ef0ff;color:#cff7ff;background:rgba(158,240,255,.08)}.hgrid.three .hbtn.rndc span{display:inline;font-size:26px;margin-right:6px}.hgrid.three .hbtn.rndc small{display:inline;margin-left:8px}.hgrid.three .hbtn{text-align:center;padding:10px 6px}.hgrid.three .hbtn span{display:block;font-size:44px;margin:0}.hgrid.three .hbtn b{font-size:22px}.hgrid.three .hbtn small{font-size:12px;margin-top:4px}
 .tbtn .av.rnd{font-size:40px;line-height:52px}.tbtn.rndb{border-style:dashed}
 .hkind{grid-column:1/-1;font-weight:800;color:var(--dim);text-align:left;margin-top:4px}
 .hbtn{background:var(--panel);border:2px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:6px;text-align:left}.hbtn.read{border-left-color:var(--pink)}.hbtn.on{border-color:var(--ghost)}
@@ -792,7 +794,7 @@ function victoryPose(n){var L=mascotLook(n);return L&&L.v?L.v:0}
 
 // 🏷️ VERSION (user 9 Dec): MAJOR = a big redesign · MINOR = a round of changes after a class / a big feature · PATCH = small fixes.
 // Bump this with every update + the dev notes timeline row. The big screen sends it in every state; a tablet on a different version says so.
-var MM_VERSION='2.11.8';
+var MM_VERSION='2.14.0';
 // 🔵 人魂 spirit flames grow with the ghost streak (user 9 Dec): 3 in a row = 1 wisp, 4 = 2, 5 = 3, 6+ = 3 wisps turned 🟣 purple (MAX).
 // The curse is ×2 at every flame level (unchanged). Level 0 = no flames.
 function flameLv(gs){gs=gs||0;return gs<1?0:Math.min(gs,5)} // (user 9 Dec 18:39) 1 right = blue glow · 2 = 1st flame · 3 = 2 · 4 = 3 · 5+ = purple
@@ -1737,7 +1739,7 @@ function startRoll(){_rollUntil=Date.now()+(me&&me.shufMs!=null?me.shufMs:1900);
 // head-to-head VS (Dungeon Quest style): panels slide in from each side, the mochis face each other, VS slams in
 function vsHTML(small){
   if(me.ghost||!me.vs)return '';
-  if(!me.vs.length)return '<div class="vsbox"><div class="msg">Waiting…</div></div>';
+  if(!me.vs.length)return '<div class="vsbox"><div class="msg">'+(me.bye?'🛡️ <b>No rival this round</b> — answer anyway for practice!<br><small>今回は対戦相手なし（セーフ）· 練習として答えよう</small>':me.fin?'🏔️ <b>THE FINALS</b> — answer right in time!<br><small>時間内に正解しよう</small>':'Waiting…')+'</div></div>'; // (v2.12.0) a bye (✕ kept-apart left no valid match) · finals with everyone else hidden
   var side=function(n,name,h,cls,tag,b){var cr=!small&&!(Date.now()<_rollUntil&&cls!=='p1')&&battleCry(n);return '<div class="vside '+cls+'" data-n="'+n+'" style="--c:'+hexRGB(mascotColor(n))+'">'+splashSVG(mascotColor(n),(n*47)%360)+'<span class="ptag">'+tag+'</span>'+(cr?'<div class="cry vcry">'+escHTML(cr)+'</div>':'')+'<div class="vav'+(b?' buff-'+b.replace(/\d/g,''):'')+'">'+(b?buffFX(b):'')+mascotSVG(n,{num:false})+'</div><b>'+escHTML(name)+'</b><div class="hh">'+heartsHTML(h,me.maxH)+'</div></div>'};
   var rolling=!small&&Date.now()<_rollUntil;if(rolling)side=(function(f){return function(n,name,h,cls,tag,b){var x=f(n,name,h,cls,tag,b);return cls==='p1'?x:x.replace('class="vside '+cls+'"','class="vside '+cls+' roll"')}})(side);
   if(me.fin){ // 🏔️ finals: everyone together against the clock (no rival)
@@ -1793,7 +1795,7 @@ function chalInner(){
   else if(S&&S.odd)s+='<div class="msg dim">⚔️ No more duels this round · これ以上の対決はなし</div>';
   else if(!chalOpen)s+='<button class="chbtn" onclick="chalOpen=true;audio();drawChal()">⚔️ Challenge someone · 対戦を申し込む</button>';
   else{var busy={},blk={};((S&&S.busy)||[]).forEach(function(n){busy[n]=1});(c.blk||[]).forEach(function(n){blk[n]=1});
-    s+='<div class="pt">⚔️ Who do you want to duel? · 誰と対決する？</div><div class="cgrid">'+((S&&S.lv)||[]).filter(function(x){return x[0]!==me.n}).map(function(x){var no=busy[x[0]]||blk[x[0]];
+    s+='<div class="pt">⚔️ Who do you want to duel? · 誰と対決する？</div><div class="cgrid">'+((S&&S.lv)||[]).filter(function(x){return x[0]!==me.n&&(c.hid||[]).indexOf(x[0])<0}).map(function(x){var no=busy[x[0]]||blk[x[0]];
       return '<button class="tbtn'+(no?' full':'')+'" '+(no?'disabled':'onclick="chalSend('+x[0]+')"')+'>'+tierAv('av',{n:x[0],b:x[3]})+'<b>'+escHTML(x[1])+'</b><div class="hh">'+heartsHTML(x[2]||0,me.maxH)+'</div>'+(busy[x[0]]?'<small>⚔️ in a duel</small>':blk[x[0]]?'<small>✗ said no</small>':'')+'</button>'}).join('')+'</div><button class="lnk" onclick="chalOpen=false;drawChal()">close · 閉じる</button>'}
   return s;
 }
@@ -1829,11 +1831,13 @@ function aimHTML(){
   var room=function(t,k){return !t.ce||(t.ce[k]||0)+W<=cap};
   var lvTxt=function(n){var a=n+W;return a>=cap?' → MAX!':a>=2&&n<2?' → Lv.2!':''},lvAfter=function(n){var a=n+W;return a>=cap?3:a>=2?2:1};
   var allFull=p.targets.every(function(t){return t.full});
-  if(allFull)return s+'<div class="locked">😵 Every player is at <b>MAX curse energy</b> — you\'ll float over someone\'s answers instead! 👻<div class="jp">全員の呪力がMAX！代わりに誰かの答えの上を漂おう</div></div></div>';
+  var allMsg=allFull?'<div class="aerr soft">😵 Everyone is at <b>MAX curse energy</b> — pick whose screen to float on 👻 · 全員の呪力がMAX！誰の画面に出る？</div>':'';
   var err=p.err==='full'?'⛔ That player is at MAX curse energy — pick someone else! その人は呪力MAX！':p.err==='typefull'?'⛔ That curse is full on them — pick another! その呪いは満タン！':'';
-  if(p.tn!=null&&(p.type||p.rty)&&aimStep===0){var t=p.tn===-1?{nm:'🎲 anyone (random)'}:p.targets.filter(function(x){return x.n===p.tn})[0];
+  if(p.tn!=null&&(p.type||p.rty||p.peek)&&aimStep===0){var t=p.tn===-1?{nm:'🎲 anyone (random)'}:p.targets.filter(function(x){return x.n===p.tn})[0];
+    if(p.peek)return s+'<div class="locked">👻 You\'ll float on <b>'+escHTML(t?t.nm:'?')+'</b>\'s screen — a little ghost, no curse<div class="jp">'+escHTML(t?t.nm:'?')+'の画面にちっちゃいおばけで出る（呪いなし）</div><button class="lnk" onclick="aimStep=1;render()">change · 変更</button></div></div>';
     return s+(err?'<div class="aerr">'+err+'</div>':'')+'<div class="locked">🎯 '+(p.type?HAUNTS[p.type].e+' <b>'+HAUNTS[p.type].en+'</b>':'🎲 <b>a random curse</b>')+' → <b>'+escHTML(t?t.nm:'?')+'</b><div class="jp">狙い準備OK！</div><button class="lnk" onclick="aimStep=1;render()">change · 変更</button></div></div>'}
   if(aimStep===2&&p.tn!=null){var T=p.tn===-1?null:p.targets.filter(function(x){return x.n===p.tn})[0];
+    if(T&&T.full)return s+'<div class="pt">2️⃣ <b>'+escHTML(T.nm)+'</b> is at MAX curse energy · 呪力MAX</div><div class="hgrid"><button class="hbtn peekb" onclick="choosePeek()"><span>👻</span><b>Float on their screen</b><small>appear as a little ghost — no curse<br>ちっちゃいおばけで画面に出る（呪いなし）</small></button></div><button class="lnk" onclick="aimStep=1;render()">◀ target · 相手を選び直す</button></div>'; // (v2.14.0, user) never forced onto another player
     s+=(err?'<div class="aerr">'+err+'</div>':'')+'<div class="pt">2️⃣ Choose your curse · 呪いを選ぼう</div><div class="hgrid three">'+HAUNT_ORDER.map(function(k){var h=HAUNTS[k];
       var n=T&&T.ce?T.ce[k]||0:0,ok=T?room(T,k):(p.anyRoom?p.anyRoom[k]!==false:true);
       var L=ok?lvAfter(n):3,pic=CURSE_PICS[k]&&CURSE_PICS[k][L-1]; // the picture of the level it becomes WITH my curse
@@ -1842,14 +1846,15 @@ function aimHTML(){
       '<button class="hbtn rndc'+(p.rty?' on':'')+'" onclick="chooseType(\'rnd\')"><span>🎲</span><b>Random</b> ランダム<small>any curse with room<br>空いている呪いから</small></button></div>';
     return s+'<button class="lnk" onclick="aimStep=1;render()">◀ target · 相手を選び直す</button></div>';
   }
-  s+=(err?'<div class="aerr">'+err+'</div>':'')+'<div class="pt">🎯 1️⃣ Who will you curse? · 誰を呪う？</div><div class="tgrid">'+
-    '<button class="tbtn rndb'+(p.tn===-1?' on':'')+'" onclick="chooseTarget(-1)"><div class="av rnd">🎲</div><b>Anyone</b><small>random · ランダム</small></button>'+
+  s+=(err?'<div class="aerr">'+err+'</div>':'')+allMsg+'<div class="pt">🎯 1️⃣ Who will you curse? · 誰を呪う？</div><div class="tgrid">'+
+    (allFull?'':'<button class="tbtn rndb'+(p.tn===-1?' on':'')+'" onclick="chooseTarget(-1)"><div class="av rnd">🎲</div><b>Anyone</b><small>random · ランダム</small></button>')+
     p.targets.map(function(t){var e=t.ce?(t.ce.mob||0)+(t.ce.float||0)+(t.ce.warp||0):t.load;
-      return '<button class="tbtn'+(p.tn===t.n?' on':'')+(t.full?' full':'')+'" '+(t.full?'disabled':'onclick="chooseTarget('+t.n+')"')+'>'+tierAv('av',{n:t.n,b:t.b})+'<b>'+escHTML(t.nm)+'</b><div class="hh">'+heartsHTML(t.h,me.maxH)+'</div>'+
-        (t.full?'<small class="mx">呪力 MAX</small>':e?'<small>呪力 '+e+'/'+(cap*3)+'</small>':'')+(t.gh&&t.gh.length?'<div class="tgh">'+t.gh.map(function(g){return '<i title="'+HAUNTS[g[1]].en+'"'+(g[2]?' class="'+gglowCls(g[2]).trim()+'"':'')+'>'+ghostSVG(g[0])+'<em>'+HAUNTS[g[1]].e+'</em></i>'}).join('')+'</div>':'')+(t.mate?'<small class="mate">⚔️ vs '+escHTML(t.mate)+'</small>':'')+'</button>'}).join('')+'</div>';
+      return '<button class="tbtn'+(p.tn===t.n?' on':'')+(t.full?' full':'')+'" onclick="chooseTarget('+t.n+')">'+tierAv('av',{n:t.n,b:t.b})+'<b>'+escHTML(t.nm)+'</b><div class="hh">'+heartsHTML(t.h,me.maxH)+'</div>'+
+        (t.full?'<small class="mx">呪力 MAX · 👻 float</small>':e?'<small>呪力 '+e+'/'+(cap*3)+'</small>':'')+(t.gh&&t.gh.length?'<div class="tgh">'+t.gh.map(function(g){return '<i title="'+HAUNTS[g[1]].en+'"'+(g[2]?' class="'+gglowCls(g[2]).trim()+'"':'')+'>'+ghostSVG(g[0])+'<em>'+HAUNTS[g[1]].e+'</em></i>'}).join('')+'</div>':'')+(t.mate?'<small class="mate">⚔️ vs '+escHTML(t.mate)+'</small>':'')+'</button>'}).join('')+'</div>';
   return s+'</div>';
 }
-function chooseTarget(n){audio();sfxPop();me.aim.tn=n;pub('aim',{did:did,tn:n});aimStep=2;render()}
+function chooseTarget(n){audio();sfxPop();me.aim.tn=n;me.aim.peek=false;pub('aim',{did:did,tn:n});aimStep=2;render()}
+function choosePeek(){audio();sfxBoo();me.aim.peek=true;me.aim.type=null;me.aim.rty=false;pub('aim',{did:did,tn:me.aim.tn,type:'peek'});aimStep=0;render()} // 👻 (v2.14.0) float on a MAX player's screen instead of cursing
 function chooseType(k){audio();sfxBoo();if(k==='rnd'){me.aim.type=null;me.aim.rty=true}else{me.aim.type=k;me.aim.rty=false}pub('aim',{did:did,tn:me.aim.tn,type:k});aimStep=0;render()}
 
 // ── question phase ──
@@ -1873,7 +1878,7 @@ function qScreenHTML(){
 // a ghost during the living phase: the aimed player's screen, full size
 function watchHTML(){
   var c=me.cast;if(!c||!c.q)return '<div class="center"><div class="big-t gh">⚔️ LIVING PHASE</div><div class="jp">生きている人のターン</div><div class="msg">The living are answering… 生きている人が答えている…</div></div>';
-  return '<div class="spect full"><div class="spt">👻 Floating over <b>'+escHTML(c.nm)+'</b> · 漂い中'+(c.rnd?' 🎲':'')+(c.armed?' · 💥 your '+HAUNTS[c.type].e+' '+HAUNTS[c.type].en+' took effect!':me.noCurse?' · everyone was at MAX curse energy':'')+(c.others?' · +'+c.others+' more 👻':'')+'</div><div class="spinfo" id="spinfo"></div><div class="sptm" id="sptm"></div><div class="spbox"><div id="spmount" class="qmount sp"></div></div></div>';
+  return '<div class="spect full"><div class="spt">👻 Floating over <b>'+escHTML(c.nm)+'</b> · 漂い中'+(c.rnd?' 🎲':'')+(c.armed?' · 💥 your '+HAUNTS[c.type].e+' '+HAUNTS[c.type].en+' took effect!':c.peek?' · a little ghost on their screen · ちっちゃいおばけ参上':me.noCurse?' · everyone was at MAX curse energy':'')+(c.others?' · +'+c.others+' more 👻':'')+'</div><div class="spinfo" id="spinfo"></div><div class="sptm" id="sptm"></div><div class="spbox"><div id="spmount" class="qmount sp"></div></div></div>';
 }
 var _spMounted=null;
 function drawSpect(){
@@ -1887,13 +1892,14 @@ function revHTML(){
   var r=me.res;if(!r)return '<div class="center">…</div>';
   var s='<div class="center top">';
   if(r.hold&&(!r.wasGhost||r.fin))return s+'<div class="out hold">'+(r.fin?'<div class="big-t">⏱ TIME!</div>':'')+'<div class="big-t">👀 Look at the big screen!</div><div class="jp">大画面を見て！</div><div class="msg">'+(r.fin?'The final answers are in… · 運命の答えは…':'Who won? · どっちが勝った？')+'</div></div></div>'; // semi / final: no spoilers before the big screen (user 5 Dec)
-  if(r.ko)s+='<div class="ko"><div class="koav fl">'+ghostSVG(me.n)+'</div><div class="big-t">💀 You\'re a ghost now!</div><div class="msg">おばけになった！ でもまだ終わりじゃない — next round, answer the ghost word right to <b>curse</b> someone!<br>次のラウンド、おばけの単語に正解すれば呪える！</div></div>';
+  if(r.ko)s+='<div class="ko"><div class="koav fl">'+ghostSVG(me.n)+'</div><div class="big-t">💀 You\'re a ghost now!</div><div class="msg">おばけになった！ でもまだ終わりじゃない — next round, answer the ghost word right to <b>curse</b> someone!<br>次のラウンド、おばけの単語に正解すれば呪える！</div>'+(r.orbs?'<div class="msg orbs">'+'<span class="fdot"></span>'.repeat(r.orbs)+' Your '+['','AURA','SUPER MOCHI','SUPER MOCHI 2'][r.orbs]+' power carries over: <b>'+r.orbs+' spirit orb'+(r.orbs>1?'s':'')+'</b>'+(r.orbs>=2?' — your curses count ×2 🔥':'')+'<br>パワーが霊炎'+r.orbs+'つになって引き継がれた！</div>':'')+'</div>';
   else if(r.wasGhost){
     s+='<div class="out g"><div class="big-t">'+(r.armed?'💥 Your curse took effect!':'👻 You floated')+'</div><div class="jp">'+(r.armed?'呪い発動':'漂った')+'</div></div>';
   }else{var o=OUT[r.out]||OUT.safe,why='',vs=(r.vs||[]).map(function(v){return escHTML(v.nm)}).join(' & ');
     var mt=r.my&&r.my.t,ot=(r.vs[0]||{}).t,dt=mt!=null&&ot!=null?Math.abs(mt-ot)/1000:0;
     if(r.out==='win')why=r.speed?'⚡ Faster by '+dt.toFixed(1)+' s! · '+vs+' loses a ❤️<br>'+dt.toFixed(1)+'秒速かった！ '+vs+'の❤️が1つ減る':vs+(r.vs.length>1?' lose':' loses')+' a ❤️<br>'+vs+'の❤️が1つ減る';
-    if(r.out==='safe')why=r.truce&&r.my&&r.my.ok&&(r.gduel||r.gko)?(r.gko?'Rematch! 再戦 — ':'🤝 Truce! 引き分け — ')+(r.my.t<=r.T*1000+150?'same time · 同タイム':'nobody made it · 両方失敗'):r.my&&r.my.ok&&r.my.t<=r.T*1000+150?'You both made it! 両方正解':'Nobody made it in time · 両方失敗';
+    if(r.out==='safe'&&r.bye)why='🛡️ No rival this round · 対戦相手なし';
+    else if(r.out==='safe')why=r.truce&&r.my&&r.my.ok&&(r.gduel||r.gko)?(r.gko?'Rematch! 再戦 — ':'🤝 Truce! 引き分け — ')+(r.my.t<=r.T*1000+150?'same time · 同タイム':'nobody made it · 両方失敗'):r.my&&r.my.ok&&r.my.t<=r.T*1000+150?'You both made it! 両方正解':'Nobody made it in time · 両方失敗';
     if(r.out==='lose')why=r.speed?'⚡ '+vs+' was faster by '+dt.toFixed(1)+' s<br>'+vs+'の方が'+dt.toFixed(1)+'秒速かった':vs+' made it in time · 相手は時間内に正解';
     if(r.gko){o=OUTKO[r.out]||o;var inT=r.my&&r.my.ok&&r.my.t<=r.T*1000+150;why=r.out==='lose'?'Not in time · 時間内に正解できなかった':r.truce&&!inT?'Nobody made it — nobody falls, more time next round · 全員ミス → セーフ、次は時間が増える':'You made it in time! · 時間内に正解！'} // finals marathon (user 7 Dec): only your own answer counts // knockout: no faster / slower (user 5 Dec)
     s+='<div class="out '+r.out+'"><div class="big-t">'+o[0]+'</div><div class="jp">'+o[1]+'</div>'+(why?'<div class="msg">'+why+'</div>':'')+'</div>';}
