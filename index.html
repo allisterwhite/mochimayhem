@@ -794,7 +794,7 @@ function victoryPose(n){var L=mascotLook(n);return L&&L.v?L.v:0}
 
 // 🏷️ VERSION (user 9 Dec): MAJOR = a big redesign · MINOR = a round of changes after a class / a big feature · PATCH = small fixes.
 // Bump this with every update + the dev notes timeline row. The big screen sends it in every state; a tablet on a different version says so.
-var MM_VERSION='2.14.1';
+var MM_VERSION='2.15.0';
 // 🔵 人魂 spirit flames grow with the ghost streak (user 9 Dec): 3 in a row = 1 wisp, 4 = 2, 5 = 3, 6+ = 3 wisps turned 🟣 purple (MAX).
 // The curse is ×2 at every flame level (unchanged). Level 0 = no flames.
 function flameLv(gs){gs=gs||0;return gs<1?0:Math.min(gs,5)} // (user 9 Dec 18:39) 1 right = blue glow · 2 = 1st flame · 3 = 2 · 4 = 3 · 5+ = purple
@@ -1513,6 +1513,14 @@ var myName=(function(){try{return localStorage.getItem('ob_name')||''}catch(e){r
 var me=null,st=null,joined=false,nameErr='',typeName=false,ready=false,bus=null,upCh=null;
 var _castAt=0,curQ=null,qPhase='',qT0=0,qAns=null,qTimerI=null,cdUntil=0,peek=null,aimStep=0,_emoLast=0,qLate=false,_cAt=0,chalOpen=false,_chalAt=0;
 
+// 🚪 the code of the class list my name was chosen from (see the big screen's CLASS LIST GATE). _fresh = the student has just tapped / typed a name
+var myEp=(function(){try{return (JSON.parse(localStorage.getItem('mm_me')||'null')||{}).ep||''}catch(e){return ''}})(),_fresh=0;
+function reChoose(){if(!joined)return;joined=false;me=null;typeName=false;myName='';myEp='';_fresh=0;_rejoin=false;var again=false;
+  try{localStorage.removeItem('mm_me');localStorage.removeItem('ob_name');sessionStorage.removeItem('ob_joined');again=Date.now()-(+sessionStorage.getItem('gate_t')||0)<4000;sessionStorage.setItem('gate_t',Date.now());sessionStorage.setItem('gate_msg','1')}catch(e){again=true}
+  if(again){nameErr=GATE_MSG;render()}else location.reload()}
+var GATE_MSG='Choose your name again · もう一度、名前を選んでね';try{if(sessionStorage.getItem('gate_msg')){sessionStorage.removeItem('gate_msg');setTimeout(function(){if(!joined&&!nameErr){nameErr=GATE_MSG;render()}},0)}}catch(e){}
+function gateState(){if(!st)return false;if(st.re&&!st.fr)typeName=false;if(joined&&st.re&&myEp!==st.re){reChoose();return true}
+  return !joined&&!!$('nameIn')&&(typeName||!(st.roster&&st.roster.length))} // somebody is typing: don't redraw (every other student who joined wiped the box)
 function pub(n,d){if(ready&&upCh)upCh.publish(n,d)}
 var _askImg={};Object.keys(BUILTIN_IMGS).forEach(function(k){IMGS[k]=BUILTIN_IMGS[k]});
 onNeedImg=function(k){if(_askImg[k]&&Date.now()-_askImg[k]<3000)return;_askImg[k]=Date.now();pub('needImg',{did:did,key:k})};
@@ -1523,31 +1531,31 @@ function syncPal(){var c=curPal();if(c!==_palOn){_palOn=c;applyPalette(c)}}
 function setMyPal(i){myPal=i;try{localStorage.setItem('ob_mypal',i)}catch(e){}syncPal();render()}
 function palPop(){return palOpen?'<div class="palpop"><div class="msg">🎨 Your colors · 自分の色</div>'+palSwatches(myPal,'setMyPal',true)+'</div>':''}
 var _rejoin=false,_bestPt=0;function myLook(){try{var o=JSON.parse(localStorage.getItem('mm_look')||'null');return o&&o.name===myName?o.look:undefined}catch(e){}} // only for the same student (shared tablets) // 💾 my mochi, kept across refreshes (8 Dec)
-function hello(){if(joined)pub('hello',{did:did,name:myName,rejoin:_rejoin||undefined,look:myLook()})}
+function hello(){if(joined)pub('hello',{did:did,name:myName,ep:myEp,j:_fresh||undefined,rejoin:_rejoin||undefined,look:myLook()})}
 function initBus(){
   bus=makeBus('dev-'+did,function(){ready=true;if(joined)hello();else askState();render()},function(){ready=false;render()});
   if(!bus){render();return}
   // listen to the NEWEST big screen only (each stamps pt = when it opened; an old tab left on last game's ending is ignored)
   var pin=function(c){return {subscribe:function(n,fn){c.subscribe(n,function(m){var d=m.data;if(d&&d.pt!=null){if(d.pt<_bestPt)return;_bestPt=d.pt}fn(m)})}}};
   var main=pin(bus.ch(ABLY_CHANNEL,'SUBSCRIBE')),mine=pin(bus.ch(ABLY_CHANNEL+'-d-'+did,'SUBSCRIBE'));upCh=bus.ch(ABLY_CHANNEL+'-up','PUBLISH');
-  main.subscribe('state',function(m){var od=st?st.duo:null;st=m.data;verTag(st.v&&st.v!==MM_VERSION?st.v:'');if(st.cap)CURSE_CAP=st.cap;readLooks(st.looks);syncPal();if(!joined||(me&&me.phase==='setup'&&od!==st.duo))render();else{drawGProg();drawChal()}}); // lobby rules follow the ⚔️ duel-mode switch
-  mine.subscribe('you',function(m){if(m.data.did===did){joined=true;_rejoin=false;onYou(m.data)}});
+  main.subscribe('state',function(m){var od=st?st.duo:null;st=m.data;if(gateState())return;verTag(st.v&&st.v!==MM_VERSION?st.v:'');if(st.cap)CURSE_CAP=st.cap;readLooks(st.looks);syncPal();if(!joined||(me&&me.phase==='setup'&&od!==st.duo))render();else{drawGProg();drawChal()}}); // lobby rules follow the ⚔️ duel-mode switch
+  mine.subscribe('you',function(m){if(m.data.did===did&&joined){_fresh=0;_rejoin=false;onYou(m.data)}});
   mine.subscribe('peek',function(m){if(m.data.did===did&&curQ&&m.data.qid===curQ.qid){peek=m.data;drawSpect()}});
   mine.subscribe('emote',function(m){if(m.data.did===did)emoToast(m.data.n,m.data.e)});
   mine.subscribe('renamed',function(m){if(m.data.did!==did)return;if(m.data.ok){myName=m.data.name;try{localStorage.setItem('ob_name',myName)}catch(e){}editName=false;renameErr=''}
     else renameErr=m.data.empty?'Type your name first. 名前を入れてね。':'"'+escHTML(m.data.name)+'" is already playing — add an initial. その名前は使われています。';render()});
-  mine.subscribe('name-taken',function(m){if(m.data.did!==did)return;joined=false;me=null;nameErr=m.data.empty?'Type your name first. 名前を入れてね。':'"'+escHTML(m.data.name)+'" is already playing — add an initial. その名前は使われています。';render()});
+  mine.subscribe('name-taken',function(m){if(m.data.did!==did)return;joined=false;me=null;_fresh=0;nameErr=!m.data.empty&&st&&st.re&&!st.fr?'"'+escHTML(m.data.name)+'" has already been chosen. その名前はもう選ばれています。':m.data.empty?'Type your name first. 名前を入れてね。':'"'+escHTML(m.data.name)+'" is already playing — add an initial. その名前は使われています。';render()});
   var gotImg=function(m){var d=m.data;if(!d||!d.key||!d.data||(d.did&&d.did!==did))return;var had=IMGS[d.key];IMGS[d.key]=d.data;
     if(!had&&document.querySelector('.qpic.load')){if(curQ&&curQ.img===d.key&&$('qmount')&&qPhase==='go')mountQ($('qmount'),curQ,true);_spMounted=null;if(typeof drawSpect==='function')drawSpect()}};
   main.subscribe('img',gotImg);main.subscribe('probe',function(){if(joined)hello()});mine.subscribe('img',gotImg);
-  mine.subscribe('rejoin-fail',function(m){if(m.data.did!==did)return;_rejoin=false;joined=false;me=null;try{localStorage.removeItem('mm_me')}catch(e){}render()});
-  mine.subscribe('kick',function(m){if(m.data.did===did){joined=false;me=null;try{localStorage.removeItem('mm_me')}catch(e){}render()}});
+  mine.subscribe('rejoin-fail',function(m){if(m.data.did!==did)return;try{sessionStorage.removeItem('ob_joined')}catch(e){}_rejoin=false;joined=false;me=null;try{localStorage.removeItem('mm_me')}catch(e){}render()});
+  mine.subscribe('kick',function(m){if(m.data.did===did)reChoose()});
 }
 // (user 7 Dec PM: some tablets asked for a typed name in class-list mode) the big screen only sends `state` when something changes,
 // so a tablet opened after the last change never got the class list. A tablet without a state now asks for one until it has it.
 function askState(){if(ready&&!st)pub('want',{did:did})}
 setInterval(askState,2500);
-setInterval(function(){if(joined&&ready)pub('ping',{did:did,name:myName,look:me&&me.phase==='setup'?myLook():undefined,rejoin:_rejoin||undefined,gameId:me&&me.gameId,ph:me?me.phase+(me.sub||''):''})},12000);
+setInterval(function(){if(joined&&ready)pub('ping',{did:did,name:myName,ep:myEp,j:_fresh||undefined,look:me&&me.phase==='setup'?myLook():undefined,rejoin:_rejoin||undefined,gameId:me&&me.gameId,ph:me?me.phase+(me.sub||''):''})},12000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)hello()});
 
 var LOOKS={};LOOK_HOOK=function(n){return (_draft&&me&&n===me.n&&_draft)||LOOKS[n]}; // 🎨 every student's edited mochi (from the big screen)
@@ -1556,7 +1564,7 @@ function myTurn(m){return m.phase==='q'&&((m.sub==='ghost')===!!m.ghost)}
 function ghostPick(m){return m&&m.ghost&&m.phase==='q'&&m.sub==='ghost'&&!!(m.aim||m.watch)} // 👻 answered → choose now (one ghost phase, 8 Dec) // ghosts answer in the ghost phase, the living in the living phase
 function onYou(m){
   var prev=me;me=m;_cAt=Date.now();if(m.look){if(!_dT)_draft=null;LOOKS[m.n]=m.look;try{localStorage.setItem('mm_look',JSON.stringify({name:m.nm,look:m.look}))}catch(e){}}if(m.cast&&m.cast.q&&!(prev&&prev.cast&&prev.cast.q&&prev.cast.q.qid===m.cast.q.qid))_castAt=Date.now();if(m.chal)_chalAt=Date.now();
-  chalSfx(prev,m);if(!LOCALMODE)try{localStorage.setItem('mm_me',JSON.stringify({did:did,name:myName,t:Date.now(),done:m.phase==='end'}))}catch(e){}
+  chalSfx(prev,m);if(!LOCALMODE)try{localStorage.setItem('mm_me',JSON.stringify({did:did,name:myName,ep:myEp,t:Date.now(),done:m.phase==='end'}))}catch(e){}
   if(ghostPick(m)){if(!ghostPick(prev)){aimStep=1;clearInterval(qTimerI);stopDrift();qPhase='done';sfxBoo()}render();return}
   if(myTurn(m)&&m.q&&(!curQ||curQ.qid!==m.q.qid)){ // my question: 3-2-1 then go
     curQ=m.q;qAns=null;peek=null;qLate=false;qPhase=m.answered?'done':'cd';cdUntil=Date.now()+3000;
@@ -1634,13 +1642,12 @@ function logo(sz){return '<div class="logo" style="font-size:'+sz+'"><span class
 function joinHTML(){
   var R=st&&st.roster;
   // no state from the big screen yet → wait for it (it may bring the class list) instead of showing the type-your-name box
-  if(!st&&!typeName)return '<div class="center">'+logo('clamp(44px,11vw,76px)')+'<div class="msg">'+(ready?'Waiting for the big screen… 大画面を待っています':'Connecting… 接続中')+'</div>'+
-    '<button class="lnk" onclick="typeName=true;render()">Type your name · 名前を入力</button></div>';
-  if(R&&R.length&&!typeName){
+  if(!st&&!typeName)return '<div class="center">'+logo('clamp(44px,11vw,76px)')+'<div class="msg">'+(ready?'Waiting for the big screen… 大画面を待っています':'Connecting… 接続中')+'</div>'+'</div>';
+  if(R&&R.length&&(!typeName||!st.fr)){
     var here=R.filter(function(x){return !x.a}),ab=R.filter(function(x){return x.a});
     var btn=function(x){return '<button class="rn'+(x.t?' taken':'')+(x.a?' ab':'')+'"'+(x.t?' disabled':'')+' data-n="'+escHTML(x.l)+'" onclick="pickName(this.dataset.n)">'+escHTML(x.l)+(x.t?'<small>✓ joined</small>':'')+'</button>'};
     return '<div class="center top">'+logo('clamp(30px,6vw,46px)')+'<div class="msg"><b>Tap your name · 自分の名前をタップ</b></div>'+(nameErr?'<div class="msg err">'+nameErr+'</div>':'')+
-      '<div class="rgrid">'+here.map(btn).join('')+ab.map(btn).join('')+'</div><button class="lnk" onclick="typeName=true;render()">Not on the list? Type your name · 名前を入力</button></div>';
+      '<div class="rgrid">'+here.map(btn).join('')+ab.map(btn).join('')+'</div>'+(st.fr?'<button class="lnk" onclick="typeName=true;render()">Not on the list? Type your name · 名前を入力</button>':'')+'</div>';
   }
   return '<div class="center">'+logo('clamp(44px,11vw,76px)')+'<div style="display:flex;gap:8px;height:80px">'+[4,19].map(function(n){return '<div style="width:68px">'+mascotSVG(n,{num:false})+'</div>'}).join('')+[11,27].map(function(n){return '<div style="width:68px" class="fl">'+ghostSVG(n)+'</div>'}).join('')+'</div>'+
     '<div class="namebox"><label for="nameIn">Your name · 名前</label><input id="nameIn" maxlength="12" autocomplete="off" value="'+escHTML(myName)+'" placeholder="Taro / たろう" onkeydown="if(event.key===\'Enter\')doJoin()"></div>'+
@@ -1648,9 +1655,9 @@ function joinHTML(){
     (R&&R.length?'<button class="lnk" onclick="typeName=false;render()">◀ Back to the class list</button>':'')+
     '<div class="msg">'+(ready?'':'Connecting… 接続中')+'</div></div>';
 }
-function pickName(v){myName=String(v||'');try{localStorage.setItem('ob_name',myName)}catch(e){}nameErr='';audio();joined=true;hello();render()}
+function pickName(v){myName=String(v||'');try{localStorage.setItem('ob_name',myName)}catch(e){}nameErr='';audio();myEp=st&&st.re||'';_fresh=1;joined=true;hello();render()}
 function doJoin(){var i=$('nameIn'),v=(i?i.value:myName)||'';v=Array.from(v.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim()).slice(0,12).join('');
-  if(!v){nameErr='Type your name first. 名前を入れてね。';render();return}myName=v;try{localStorage.setItem('ob_name',v)}catch(e){}nameErr='';audio();joined=true;hello();render()}
+  if(!v){nameErr='Type your name first. 名前を入れてね。';render();return}myName=v;try{localStorage.setItem('ob_name',v)}catch(e){}nameErr='';audio();myEp=st&&st.re||'';_fresh=1;joined=true;hello();render()}
 function rulesMini(){ // numbered, in the same order as the game loop / big-screen rules (user)
   var duo=!!(st&&st.duo); // ⚔️ duel-only mode set on the big screen (user 7 Dec PM)
   var n=0,t=function(ic,cls,en,jp){n++;return '<div class="rtile '+cls+'"><u>'+n+'</u><i>'+ic+'</i><div><b>'+en+'</b><span class="jp">'+jp+'</span></div></div>'};
@@ -1666,7 +1673,7 @@ function rulesMini(){ // numbered, in the same order as the game loop / big-scre
 }
 // ✏️ fix a typed name in the lobby (user 7 Dec). Hidden when the name came from the class list.
 var editName=false,renameErr='';
-function ownName(){var R=st&&st.roster;return !(R&&R.some(function(x){return x.l===me.nm}))}
+function ownName(){if(st&&st.re&&!st.fr)return false;var R=st&&st.roster;return !(R&&R.some(function(x){return x.l===me.nm}))}
 function startRename(){editName=true;renameErr='';render();setTimeout(function(){var i=$('renIn');if(i){i.focus();i.select()}},30)}
 function doRename(){var i=$('renIn'),v=(i?i.value:'')||'';v=Array.from(v.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim()).slice(0,12).join('');
   if(!v){renameErr='Type your name first. 名前を入れてね。';render();return}
